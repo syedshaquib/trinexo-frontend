@@ -65,6 +65,12 @@
     }
     .card h2 { font-size: 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
+    /* Smart Paste Box highlight */
+    .smart-card {
+      border: 1px solid #38bdf8;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+    }
+
     /* Forms */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -93,7 +99,17 @@
     .btn:hover { background: var(--primary-hover); }
     .btn-danger { background: var(--danger); }
     .btn-secondary { background: var(--surface-2); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); color: #0f172a; }
     .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; margin-left: 6px; vertical-align: middle;
+    }
+    .status-active { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-draft { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
 
     /* Media Previews */
     .preview-box {
@@ -113,12 +129,13 @@
     .product-item {
       display: flex; gap: 12px; align-items: center; background: var(--bg);
       border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .product-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
-    .product-info { flex: 1; min-width: 0; }
+    .product-info { flex: 1; min-width: 160px; }
     .product-info h3 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .product-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .product-actions { display: flex; gap: 6px; }
+    .product-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* Orders List */
     .order-card {
@@ -197,6 +214,27 @@
 
       <!-- PRODUCTS TAB -->
       <section id="tab-products" class="tab-panel">
+        <!-- NEW: MEESHO SMART PASTE BOX -->
+        <div class="card smart-card">
+          <h2>⚡ Meesho Smart Paste Box</h2>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">
+            Meesho se product <strong>Share -> Copy</strong> karke yahan paste karein. Auto-Fill dabate hi niche ka form <strong>Draft</strong> mode mein apne aap bhar jayega!
+          </p>
+          <div class="field">
+            <label>Paste Meesho Share Text</label>
+            <textarea id="smartPasteInput" style="min-height:90px;" placeholder="Example:&#10;Name: Men's Slim Fit Cotton Shirt&#10;Fabric: Cotton&#10;Sizes: M, L, XL&#10;Price: ₹349"></textarea>
+          </div>
+          <div class="grid-2" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Add Profit Margin (₹)</label>
+              <input type="number" id="smartMargin" value="150" placeholder="150" />
+            </div>
+            <div>
+              <button class="btn" style="width:100%;" onclick="autoFillFromSmartPaste()">Auto-Fill Product Form (As Draft)</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <h2 id="productFormTitle">Add New Product</h2>
           <input type="hidden" id="editProductId" />
@@ -222,11 +260,11 @@
               <input type="number" id="pStock" value="10" />
             </div>
             <div class="field">
-              <label>Status</label>
-              <div class="checkbox-row">
-                <input type="checkbox" id="pActive" checked />
-                <span>Visible in store</span>
-              </div>
+              <label>Status (Draft / Active)</label>
+              <select id="pActive">
+                <option value="false">Draft (Hidden from Store)</option>
+                <option value="true" selected>Active (Live on TriNexo)</option>
+              </select>
             </div>
             <div class="field">
               <label>Sizes (comma separated, e.g. S, M, L, XL)</label>
@@ -773,6 +811,45 @@
       input.value = '';
     }
 
+    // NEW: MEESHO SMART PASTE AUTO-FILL (Defaults to DRAFT)
+    function autoFillFromSmartPaste() {
+      const text = document.getElementById('smartPasteInput').value.trim();
+      const margin = Number(document.getElementById('smartMargin').value || 0);
+      if (!text) return showToast('Pehle Meesho ka share text paste karein!', true);
+
+      // Reset edit state for a fresh product
+      document.getElementById('editProductId').value = '';
+      document.getElementById('productFormTitle').textContent = 'Add New Product (From Smart Paste)';
+
+      // Extract Title
+      const nameMatch = text.match(/Name\s*:\s*(.+)/i);
+      const title = nameMatch ? nameMatch[1].trim() : text.split('\n')[0].trim();
+
+      // Extract Price
+      const priceMatch = text.match(/Price\s*:\s*₹?\s*(\d+)/i) || text.match(/₹\s*(\d+)/);
+      const basePrice = priceMatch ? Number(priceMatch[1]) : 0;
+
+      // Extract Sizes
+      const sizeMatch = text.match(/Sizes?\s*:\s*(.+)/i);
+      const sizes = sizeMatch ? sizeMatch[1].trim() : '';
+
+      // Clean Description (remove links and promo lines)
+      const descLines = text
+        .split('\n')
+        .filter(line => !line.toLowerCase().includes('http') && !line.toLowerCase().includes('check out'))
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      document.getElementById('pTitle').value = title;
+      document.getElementById('pPrice').value = basePrice > 0 ? basePrice + margin : '';
+      document.getElementById('pComparePrice').value = basePrice > 0 ? basePrice + margin + 200 : '';
+      document.getElementById('pSizes').value = sizes;
+      document.getElementById('pDescription').value = descLines.join('\n');
+      document.getElementById('pActive').value = 'false'; // Always default to DRAFT!
+
+      showToast('Auto-filled as DRAFT! Upload photo & Save.');
+    }
+
     // PRODUCTS CRUD
     function renderProductsList() {
       const list = Array.isArray(storeData.products) ? storeData.products : [];
@@ -784,20 +861,47 @@
       }
       box.innerHTML = list.map(p => {
         const thumb = (p.images && p.images[0]) ? mediaFullUrl(p.images[0]) : '';
+        const isActive = p.active !== false;
         return `
           <div class="product-item">
             ${thumb ? `<img src="${thumb}" alt="${p.title || ''}" />` : '<img alt="" />'}
             <div class="product-info">
-              <h3>${p.title || 'Untitled'}</h3>
-              <p>${p.category || ''} · Price: ${p.price ?? 0} · Stock: ${p.stock ?? 0} · ${p.active !== false ? 'Visible' : 'Hidden'}</p>
+              <h3>
+                ${p.title || 'Untitled'}
+                <span class="status-badge ${isActive ? 'status-active' : 'status-draft'}">
+                  ${isActive ? 'LIVE' : 'DRAFT'}
+                </span>
+              </h3>
+              <p>${p.category || ''} · Price: ${p.price ?? 0} · Stock: ${p.stock ?? 0}</p>
             </div>
             <div class="product-actions">
+              <button class="btn btn-sm ${isActive ? 'btn-warning' : 'btn-success'}" onclick="toggleProductStatus('${p.id}')">
+                ${isActive ? 'Move to Draft' : 'Make Active'}
+              </button>
               <button class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">Edit</button>
               <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    // NEW: ONE-TAP DRAFT / ACTIVE TOGGLE
+    async function toggleProductStatus(id) {
+      const p = (storeData.products || []).find(item => String(item.id) === String(id));
+      if (!p) return;
+      const newActive = p.active === false; // If currently false (draft), make true (active), else false
+      const payload = {
+        ...p,
+        active: newActive
+      };
+      try {
+        await apiFetch(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+        showToast(newActive ? 'Product is now LIVE!' : 'Product moved to DRAFT!');
+        await loadStore();
+      } catch (err) {
+        showToast('Status update failed: ' + err.message, true);
+      }
     }
 
     function editProduct(id) {
@@ -810,7 +914,7 @@
       document.getElementById('pPrice').value = p.price ?? '';
       document.getElementById('pComparePrice').value = p.comparePrice ?? '';
       document.getElementById('pStock').value = p.stock ?? 10;
-      document.getElementById('pActive').checked = p.active !== false;
+      document.getElementById('pActive').value = p.active !== false ? 'true' : 'false';
       document.getElementById('pSizes').value = Array.isArray(p.sizes) ? p.sizes.join(', ') : (p.sizes || '');
       document.getElementById('pColors').value = Array.isArray(p.colors) ? p.colors.join(', ') : (p.colors || '');
       document.getElementById('pDescription').value = p.description || '';
@@ -822,11 +926,12 @@
     function resetProductForm() {
       document.getElementById('productFormTitle').textContent = 'Add New Product';
       document.getElementById('editProductId').value = '';
+      document.getElementById('smartPasteInput').value = '';
       document.getElementById('pTitle').value = '';
       document.getElementById('pPrice').value = '';
       document.getElementById('pComparePrice').value = '';
       document.getElementById('pStock').value = '10';
-      document.getElementById('pActive').checked = true;
+      document.getElementById('pActive').value = 'true';
       document.getElementById('pSizes').value = '';
       document.getElementById('pColors').value = '';
       document.getElementById('pDescription').value = '';
@@ -842,7 +947,7 @@
         price: Number(document.getElementById('pPrice').value || 0),
         comparePrice: Number(document.getElementById('pComparePrice').value || 0),
         stock: Number(document.getElementById('pStock').value || 0),
-        active: document.getElementById('pActive').checked,
+        active: document.getElementById('pActive').value === 'true',
         sizes: document.getElementById('pSizes').value.split(',').map(s => s.trim()).filter(Boolean),
         colors: document.getElementById('pColors').value.split(',').map(s => s.trim()).filter(Boolean),
         description: document.getElementById('pDescription').value.trim(),
@@ -855,7 +960,7 @@
           showToast('Product updated!');
         } else {
           await apiFetch('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
-          showToast('Product added!');
+          showToast(payload.active ? 'Product added & LIVE!' : 'Product saved as DRAFT!');
         }
         resetProductForm();
         await loadStore();
