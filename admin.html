@@ -15,6 +15,7 @@
       --primary-hover: #2563eb;
       --danger: #ef4444;
       --success: #10b981;
+      --warning: #f59e0b;
       --border: #334155;
       --radius: 10px;
     }
@@ -119,6 +120,24 @@
     .product-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .product-actions { display: flex; gap: 6px; }
 
+    /* Orders List */
+    .order-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; margin-bottom: 12px;
+    }
+    .order-top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .order-badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+      background: var(--surface-2); color: #fff; text-transform: uppercase;
+    }
+    .order-meta { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+    .order-items { font-size: 13px; background: var(--surface); padding: 10px; border-radius: 6px; margin-bottom: 10px; }
+    .order-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     /* Toast */
     #toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -138,9 +157,9 @@
       <p>Enter your admin password to manage your store.</p>
       <div class="field">
         <label>Admin Password</label>
-        <input type="password" id="loginPassword" placeholder="Enter password..." />
+        <input type="password" id="loginPassword" placeholder="Enter password..." onkeydown="if(event.key==='Enter') login()" />
       </div>
-      <button class="btn" style="width:100%" onclick="login()">Sign In</button>
+      <button class="btn" id="loginBtn" style="width:100%" onclick="login()">Sign In</button>
     </div>
   </div>
 
@@ -152,7 +171,9 @@
     </header>
 
     <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('products', this)">Products</button>
+      <button class="tab-btn active" onclick="switchTab('orders', this); loadOrders();">Orders</button>
+      <button class="tab-btn" onclick="switchTab('products', this)">Products</button>
+      <button class="tab-btn" onclick="switchTab('payments', this)">Payments</button>
       <button class="tab-btn" onclick="switchTab('hero', this)">Hero Banner</button>
       <button class="tab-btn" onclick="switchTab('branding', this)">Theme & Branding</button>
       <button class="tab-btn" onclick="switchTab('categories', this)">Categories</button>
@@ -161,8 +182,21 @@
     </div>
 
     <main>
+      <!-- ORDERS TAB -->
+      <section id="tab-orders" class="tab-panel active">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+            <h2 style="margin:0; border:none; padding:0;">Customer Orders (<span id="orderCount">0</span>)</h2>
+            <button class="btn btn-secondary btn-sm" onclick="loadOrders()">Refresh</button>
+          </div>
+          <div id="ordersList">
+            <p style="color:var(--muted); font-size:14px;">Click Refresh to load orders.</p>
+          </div>
+        </div>
+      </section>
+
       <!-- PRODUCTS TAB -->
-      <section id="tab-products" class="tab-panel active">
+      <section id="tab-products" class="tab-panel">
         <div class="card">
           <h2 id="productFormTitle">Add New Product</h2>
           <input type="hidden" id="editProductId" />
@@ -221,6 +255,36 @@
         <div class="card">
           <h2>All Products (<span id="productCount">0</span>)</h2>
           <div id="productsList"></div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS TAB -->
+      <section id="tab-payments" class="tab-panel">
+        <div class="card">
+          <h2>Payment Settings (UPI & COD)</h2>
+          <div class="field">
+            <label>UPI ID (for Google Pay / PhonePe / Paytm)</label>
+            <input type="text" id="payUpiId" value="drsyedshaquib-2@okicici" placeholder="yourname@okicici" />
+          </div>
+          <div class="field">
+            <label>Payee / Store Name for UPI</label>
+            <input type="text" id="payUpiName" placeholder="TriNexo" />
+          </div>
+          <div class="field">
+            <label>Payment Note / Instructions (Shown at checkout)</label>
+            <textarea id="payNote" style="min-height:80px;" placeholder="After completing UPI payment, please share the screenshot on WhatsApp for quick confirmation."></textarea>
+          </div>
+          <div class="field">
+            <div class="checkbox-row">
+              <input type="checkbox" id="payCodEnabled" checked />
+              <span>Enable Cash on Delivery (COD)</span>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="payUpiEnabled" checked />
+              <span>Enable UPI / Online Payment</span>
+            </div>
+          </div>
+          <button class="btn" onclick="saveSettings()">Save Payment Settings</button>
         </div>
       </section>
 
@@ -351,7 +415,7 @@
       <section id="tab-categories" class="tab-panel">
         <div class="card">
           <h2>Manage Categories</h2>
-          <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Har category ko comma (,) se alag karein.</p>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Separate each category with a comma (,).</p>
           <div class="field">
             <textarea id="catInput" placeholder="Electronics, Clothing, Accessories, Home"></textarea>
           </div>
@@ -411,7 +475,7 @@
       el.textContent = msg;
       el.className = isError ? 'error' : '';
       el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 2800);
+      setTimeout(() => { el.style.display = 'none'; }, 3000);
     }
 
     function mediaFullUrl(url) {
@@ -424,7 +488,7 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
     async function apiFetch(path, options = {}) {
@@ -438,23 +502,35 @@
       return data;
     }
 
+    // PASSWORD LOGIN & VERIFICATION
     async function login() {
       const pw = document.getElementById('loginPassword').value.trim();
-      if (!pw) return showToast('Password daalein', true);
+      const btn = document.getElementById('loginBtn');
+      if (!pw) return showToast('Please enter password', true);
+
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
       try {
         const res = await fetch(API_BASE + '/api/admin/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: pw })
         });
-        if (!res.ok) throw new Error('Wrong password');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Wrong password');
+
         adminPassword = pw;
         sessionStorage.setItem('trinexo_admin_pw', pw);
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         await loadStore();
+        await loadOrders();
+        showToast('Welcome to TriNexo Admin!');
       } catch (err) {
-        showToast(err.message, true);
+        showToast(err.message || 'Login failed', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
       }
     }
 
@@ -463,21 +539,120 @@
       adminPassword = '';
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('loginPassword').value = '';
     }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (adminPassword) {
+        document.getElementById('loginPassword').value = adminPassword;
+        await login();
+      }
+    });
 
     async function loadStore() {
       try {
         const res = await fetch(API_BASE + '/api/store');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         storeData = await res.json();
         populateUI();
       } catch (err) {
-        showToast('Backend se connect nahi ho paya: ' + err.message, true);
+        showToast('Could not connect to backend: ' + err.message, true);
+      }
+    }
+
+    // ORDERS MANAGEMENT
+    async function loadOrders() {
+      const box = document.getElementById('ordersList');
+      try {
+        const data = await apiFetch('/api/admin/orders');
+        const list = Array.isArray(data) ? data : (data.orders || []);
+        document.getElementById('orderCount').textContent = list.length;
+
+        if (!list.length) {
+          box.innerHTML = '<p style="color:var(--muted); font-size:14px;">No orders received yet.</p>';
+          return;
+        }
+
+        box.innerHTML = list.map(o => {
+          const items = Array.isArray(o.items) ? o.items : [];
+          const itemsHtml = items.map(i => `<div>• ${i.title || 'Item'} × ${i.qty || 1} — ${i.price ?? 0}</div>`).join('');
+          const cust = o.customer || {};
+          const status = o.status || 'Pending';
+          const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString() : '';
+
+          return `
+            <div class="order-card">
+              <div class="order-top">
+                <div>
+                  <strong>Order #${o.id || 'N/A'}</strong>
+                  <span style="font-size:12px; color:var(--muted); margin-left:6px;">${dateStr}</span>
+                </div>
+                <span class="order-badge">${status}</span>
+              </div>
+              <div class="order-meta">
+                <div><strong>Customer:</strong> ${cust.name || 'N/A'} | <strong>Phone:</strong> ${cust.phone || 'N/A'}</div>
+                <div><strong>Address:</strong> ${cust.address || 'N/A'}</div>
+                <div><strong>Payment:</strong> ${o.paymentMethod || 'COD'} | <strong>Total:</strong> ${o.total ?? 0}</div>
+              </div>
+              <div class="order-items">${itemsHtml || 'No items listed'}</div>
+              <div class="order-actions">
+                <select id="status-${o.id}" style="width:auto; padding:6px 10px;">
+                  <option value="Pending" ${status==='Pending'?'selected':''}>Pending</option>
+                  <option value="Confirmed" ${status==='Confirmed'?'selected':''}>Confirmed</option>
+                  <option value="Shipped" ${status==='Shipped'?'selected':''}>Shipped</option>
+                  <option value="Delivered" ${status==='Delivered'?'selected':''}>Delivered</option>
+                  <option value="Cancelled" ${status==='Cancelled'?'selected':''}>Cancelled</option>
+                </select>
+                <button class="btn btn-sm" onclick="updateOrderStatus('${o.id}')">Update Status</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:14px;">Orders route is not connected on the backend yet (${err.message}). Once added to server.js, orders will appear here automatically.</p>`;
+      }
+    }
+
+    async function updateOrderStatus(id) {
+      const status = document.getElementById('status-' + id).value;
+      try {
+        await apiFetch(`/api/admin/orders/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status })
+        });
+        showToast('Order status updated!');
+        await loadOrders();
+      } catch (err) {
+        showToast('Update failed: ' + err.message, true);
+      }
+    }
+
+    function renderPreview(containerId, url, type = 'image') {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (!url) { box.innerHTML = ''; return; }
+      const full = mediaFullUrl(url);
+      if (type === 'video') {
+        box.innerHTML = `<div class="preview-box"><video src="${full}" controls muted></video></div>`;
+      } else {
+        box.innerHTML = `<div class="preview-box"><img src="${full}" alt="preview" /></div>`;
       }
     }
 
     function populateUI() {
+      if (!storeData) return;
       const s = storeData.settings || {};
       const c = s.colors || {};
+      const pay = s.payments || {};
+
+      // Payments
+      document.getElementById('payUpiId').value = pay.upiId || s.upiId || 'drsyedshaquib-2@okicici';
+      document.getElementById('payUpiName').value = pay.upiName || s.storeName || 'TriNexo';
+      document.getElementById('payNote').value = pay.note || '';
+      document.getElementById('payCodEnabled').checked = pay.codEnabled !== false;
+      document.getElementById('payUpiEnabled').checked = pay.upiEnabled !== false;
+
+      // Branding & Theme
       document.getElementById('sName').value = s.storeName || '';
       document.getElementById('sNameColor').value = s.storeNameColor || '#111827';
       document.getElementById('sFont').value = s.storeNameFont || 'Inter, sans-serif';
@@ -487,4 +662,319 @@
       document.getElementById('sLogoUrl').value = s.logoUrl || '';
       document.getElementById('sWaIconUrl').value = s.whatsappIconUrl || '';
       document.getElementById('sAiIconUrl').value = s.aiIconUrl || '';
-      document.getElementById('cBg').value = c.background
+      document.getElementById('cBg').value = c.background || '#ffffff';
+      document.getElementById('cSurface').value = c.surface || '#f8fafc';
+      document.getElementById('cText').value = c.text || '#0f172a';
+      document.getElementById('cPrimary').value = c.primary || '#3b82f6';
+      document.getElementById('cAccent').value = c.accent || '#10b981';
+
+      renderPreview('logoPreview', s.logoUrl);
+      renderPreview('waIconPreview', s.whatsappIconUrl);
+      renderPreview('aiIconPreview', s.aiIconUrl);
+
+      // Hero
+      const h = storeData.hero || {};
+      document.getElementById('hType').value = h.mediaType || 'image';
+      document.getElementById('hMediaUrl').value = h.mediaUrl || '';
+      document.getElementById('hTitle').value = h.title || '';
+      document.getElementById('hSubtitle').value = h.subtitle || '';
+      document.getElementById('hCtaText').value = h.ctaText || '';
+      document.getElementById('hCtaLink').value = h.ctaLink || '';
+      renderPreview('heroPreview', h.mediaUrl, h.mediaType || 'image');
+
+      // Categories
+      const cats = Array.isArray(storeData.categories) ? storeData.categories : [];
+      document.getElementById('catInput').value = cats.join(', ');
+      const catSelect = document.getElementById('pCategory');
+      catSelect.innerHTML = cats.length
+        ? cats.map(cat => `<option value="${cat}">${cat}</option>`).join('')
+        : '<option value="General">General</option>';
+
+      // Pages
+      const pg = storeData.pages || {};
+      document.getElementById('pgPrivacy').value = pg.privacy || '';
+      document.getElementById('pgTerms').value = pg.terms || '';
+      document.getElementById('pgShipping').value = pg.shipping || '';
+      document.getElementById('pgRefund').value = pg.refund || '';
+
+      // Products
+      renderProductsList();
+    }
+
+    // IMAGE / MEDIA UPLOAD HELPER
+    async function uploadFile(file) {
+      const fd = new FormData();
+      fd.append('file', file);
+      const data = await apiFetch('/api/admin/upload', { method: 'POST', body: fd });
+      return data.url || data.fileUrl || '';
+    }
+
+    async function uploadProductImages(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      showToast('Uploading images...');
+      try {
+        for (const f of files) {
+          const url = await uploadFile(f);
+          if (url) currentProductImages.push(url);
+        }
+        renderProductImagesPreview();
+        showToast('Images uploaded!');
+      } catch (err) {
+        showToast('Upload failed: ' + err.message, true);
+      }
+      input.value = '';
+    }
+
+    function renderProductImagesPreview() {
+      const box = document.getElementById('pImagesPreview');
+      box.innerHTML = currentProductImages.map((url, idx) => `
+        <div class="img-chip">
+          <img src="${mediaFullUrl(url)}" alt="product" />
+          <button type="button" onclick="removeProductImage(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeProductImage(idx) {
+      currentProductImages.splice(idx, 1);
+      renderProductImagesPreview();
+    }
+
+    async function uploadHeroMedia(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      showToast('Uploading hero media...');
+      try {
+        const url = await uploadFile(file);
+        document.getElementById('hMediaUrl').value = url;
+        const type = file.type.startsWith('video/') ? 'video' : 'image';
+        document.getElementById('hType').value = type;
+        renderPreview('heroPreview', url, type);
+        showToast('Hero media uploaded!');
+      } catch (err) {
+        showToast('Upload failed: ' + err.message, true);
+      }
+      input.value = '';
+    }
+
+    async function uploadSingleSetting(input, inputId, previewId) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      showToast('Uploading...');
+      try {
+        const url = await uploadFile(file);
+        document.getElementById(inputId).value = url;
+        renderPreview(previewId, url);
+        showToast('Uploaded!');
+      } catch (err) {
+        showToast('Upload failed: ' + err.message, true);
+      }
+      input.value = '';
+    }
+
+    // PRODUCTS CRUD
+    function renderProductsList() {
+      const list = Array.isArray(storeData.products) ? storeData.products : [];
+      document.getElementById('productCount').textContent = list.length;
+      const box = document.getElementById('productsList');
+      if (!list.length) {
+        box.innerHTML = '<p style="color:var(--muted); font-size:14px;">No products added yet.</p>';
+        return;
+      }
+      box.innerHTML = list.map(p => {
+        const thumb = (p.images && p.images[0]) ? mediaFullUrl(p.images[0]) : '';
+        return `
+          <div class="product-item">
+            ${thumb ? `<img src="${thumb}" alt="${p.title || ''}" />` : '<img alt="" />'}
+            <div class="product-info">
+              <h3>${p.title || 'Untitled'}</h3>
+              <p>${p.category || ''} · Price: ${p.price ?? 0} · Stock: ${p.stock ?? 0} · ${p.active !== false ? 'Visible' : 'Hidden'}</p>
+            </div>
+            <div class="product-actions">
+              <button class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editProduct(id) {
+      const p = (storeData.products || []).find(item => String(item.id) === String(id));
+      if (!p) return;
+      document.getElementById('productFormTitle').textContent = 'Edit Product';
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('pTitle').value = p.title || '';
+      document.getElementById('pCategory').value = p.category || '';
+      document.getElementById('pPrice').value = p.price ?? '';
+      document.getElementById('pComparePrice').value = p.comparePrice ?? '';
+      document.getElementById('pStock').value = p.stock ?? 10;
+      document.getElementById('pActive').checked = p.active !== false;
+      document.getElementById('pSizes').value = Array.isArray(p.sizes) ? p.sizes.join(', ') : (p.sizes || '');
+      document.getElementById('pColors').value = Array.isArray(p.colors) ? p.colors.join(', ') : (p.colors || '');
+      document.getElementById('pDescription').value = p.description || '';
+      currentProductImages = Array.isArray(p.images) ? [...p.images] : [];
+      renderProductImagesPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetProductForm() {
+      document.getElementById('productFormTitle').textContent = 'Add New Product';
+      document.getElementById('editProductId').value = '';
+      document.getElementById('pTitle').value = '';
+      document.getElementById('pPrice').value = '';
+      document.getElementById('pComparePrice').value = '';
+      document.getElementById('pStock').value = '10';
+      document.getElementById('pActive').checked = true;
+      document.getElementById('pSizes').value = '';
+      document.getElementById('pColors').value = '';
+      document.getElementById('pDescription').value = '';
+      currentProductImages = [];
+      renderProductImagesPreview();
+    }
+
+    async function saveProduct() {
+      const id = document.getElementById('editProductId').value.trim();
+      const payload = {
+        title: document.getElementById('pTitle').value.trim(),
+        category: document.getElementById('pCategory').value,
+        price: Number(document.getElementById('pPrice').value || 0),
+        comparePrice: Number(document.getElementById('pComparePrice').value || 0),
+        stock: Number(document.getElementById('pStock').value || 0),
+        active: document.getElementById('pActive').checked,
+        sizes: document.getElementById('pSizes').value.split(',').map(s => s.trim()).filter(Boolean),
+        colors: document.getElementById('pColors').value.split(',').map(s => s.trim()).filter(Boolean),
+        description: document.getElementById('pDescription').value.trim(),
+        images: currentProductImages
+      };
+      if (!payload.title) return showToast('Please enter a product title', true);
+      try {
+        if (id) {
+          await apiFetch(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('Product updated!');
+        } else {
+          await apiFetch('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Product added!');
+        }
+        resetProductForm();
+        await loadStore();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, true);
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Are you sure you want to delete this product?')) return;
+      try {
+        await apiFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+        showToast('Product deleted!');
+        await loadStore();
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, true);
+      }
+    }
+
+    // HERO SAVE
+    async function saveHero() {
+      const payload = {
+        mediaType: document.getElementById('hType').value,
+        mediaUrl: document.getElementById('hMediaUrl').value.trim(),
+        title: document.getElementById('hTitle').value.trim(),
+        subtitle: document.getElementById('hSubtitle').value.trim(),
+        ctaText: document.getElementById('hCtaText').value.trim(),
+        ctaLink: document.getElementById('hCtaLink').value.trim()
+      };
+      try {
+        await apiFetch('/api/admin/hero', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Hero banner saved!');
+        await loadStore();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, true);
+      }
+    }
+
+    // SETTINGS & PAYMENTS SAVE
+    async function saveSettings() {
+      const payload = {
+        storeName: document.getElementById('sName').value.trim(),
+        storeNameColor: document.getElementById('sNameColor').value,
+        storeNameFont: document.getElementById('sFont').value.trim(),
+        whatsappNumber: document.getElementById('sWaNum').value.trim(),
+        searchBarPlaceholder: document.getElementById('sSearchPlaceholder').value.trim(),
+        searchBarEnabled: document.getElementById('sSearchEnabled').checked,
+        logoUrl: document.getElementById('sLogoUrl').value.trim(),
+        whatsappIconUrl: document.getElementById('sWaIconUrl').value.trim(),
+        aiIconUrl: document.getElementById('sAiIconUrl').value.trim(),
+        upiId: document.getElementById('payUpiId').value.trim(),
+        payments: {
+          upiId: document.getElementById('payUpiId').value.trim(),
+          upiName: document.getElementById('payUpiName').value.trim(),
+          note: document.getElementById('payNote').value.trim(),
+          codEnabled: document.getElementById('payCodEnabled').checked,
+          upiEnabled: document.getElementById('payUpiEnabled').checked
+        },
+        colors: {
+          background: document.getElementById('cBg').value,
+          surface: document.getElementById('cSurface').value,
+          text: document.getElementById('cText').value,
+          primary: document.getElementById('cPrimary').value,
+          accent: document.getElementById('cAccent').value
+        }
+      };
+      try {
+        await apiFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Settings saved!');
+        await loadStore();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, true);
+      }
+    }
+
+    // CATEGORIES SAVE
+    async function saveCategories() {
+      const categories = document.getElementById('catInput').value
+        .split(',').map(c => c.trim()).filter(Boolean);
+      try {
+        await apiFetch('/api/admin/categories', { method: 'PUT', body: JSON.stringify({ categories }) });
+        showToast('Categories saved!');
+        await loadStore();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, true);
+      }
+    }
+
+    // PAGES SAVE
+    async function savePages() {
+      const payload = {
+        privacy: document.getElementById('pgPrivacy').value,
+        terms: document.getElementById('pgTerms').value,
+        shipping: document.getElementById('pgShipping').value,
+        refund: document.getElementById('pgRefund').value
+      };
+      try {
+        await apiFetch('/api/admin/pages', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('All pages saved!');
+        await loadStore();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, true);
+      }
+    }
+
+    // CHANGE PASSWORD
+    async function changePassword() {
+      const newPassword = document.getElementById('newPassword').value.trim();
+      if (newPassword.length < 4) return showToast('Minimum 4 characters required', true);
+      try {
+        await apiFetch('/api/admin/password', { method: 'PUT', body: JSON.stringify({ newPassword }) });
+        adminPassword = newPassword;
+        sessionStorage.setItem('trinexo_admin_pw', newPassword);
+        document.getElementById('newPassword').value = '';
+        showToast('Password updated!');
+      } catch (err) {
+        showToast('Update failed: ' + err.message, true);
+      }
+    }
+  </script>
+</body>
+</html>
