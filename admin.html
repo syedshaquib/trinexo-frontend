@@ -1,140 +1,490 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TriNexo Admin Portal</title>
-  <script>window.BACKEND_URL = "https://trinexo-backend.onrender.com";</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriNexo — Admin Portal</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
-    .box { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
-    h2, h3 { margin-top: 0; }
-    label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
-    input, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-    input[type="color"] { height: 40px; padding: 2px; }
-    button { background: #111; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; width: 100%; margin-top: 12px; }
-    .hidden { display: none; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: #334155;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Login Screen */
+    #loginScreen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .login-card {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 32px; border-radius: 14px; width: 100%; max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .login-card h1 { font-size: 24px; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    /* Main Layout */
+    #appScreen { display: none; }
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--primary); }
+    .nav-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+      font-size: 14px; font-weight: 500;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px 80px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+    /* Forms */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-size: 14px; outline: none;
+    }
+    input[type="color"] {
+      width: 100%; height: 42px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; cursor: pointer; padding: 2px;
+    }
+    input[type="file"] { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    textarea { min-height: 110px; resize: vertical; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .checkbox-row input { width: 18px; height: 18px; }
+
+    /* Buttons */
+    .btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: var(--surface-2); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* Media Previews */
+    .preview-box {
+      margin-top: 8px; background: var(--bg); border: 1px dashed var(--border);
+      border-radius: 8px; padding: 8px; display: inline-block; max-width: 100%;
+    }
+    .preview-box img, .preview-box video { max-height: 140px; max-width: 100%; border-radius: 6px; display: block; }
+    .img-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .img-chip { position: relative; }
+    .img-chip img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+    .img-chip button {
+      position: absolute; top: -6px; right: -6px; background: var(--danger); color: #fff;
+      border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer;
+    }
+
+    /* Product List */
+    .product-item {
+      display: flex; gap: 12px; align-items: center; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+    }
+    .product-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
+    .product-info { flex: 1; min-width: 0; }
+    .product-info h3 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .product-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .product-actions { display: flex; gap: 6px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--success); color: #fff; padding: 10px 20px; border-radius: 99px;
+      font-size: 14px; font-weight: 600; display: none; z-index: 100;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    #toast.error { background: var(--danger); }
   </style>
 </head>
 <body>
-  <div class="box" id="loginBox">
-    <h2>TriNexo Admin Login</h2>
-    <label>Username</label><input id="u" value="admin">
-    <label>Password</label><input id="p" type="password" placeholder="trinexo@2026">
-    <button onclick="login()">Login</button>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>TriNexo <span>Admin</span></h1>
+      <p>Enter your admin password to manage your store.</p>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password..." />
+      </div>
+      <button class="btn" style="width:100%" onclick="login()">Sign In</button>
+    </div>
   </div>
 
-  <div id="panel" class="hidden">
-    <div class="box">
-      <h3>Theme & Colors</h3>
-      <div class="row">
-        <div><label>Primary Color</label><input type="color" id="primaryColor"></div>
-        <div><label>Accent Color</label><input type="color" id="accentColor"></div>
-        <div><label>Background Color</label><input type="color" id="bgColor"></div>
-        <div><label>Text Color</label><input type="color" id="textColor"></div>
-      </div>
-      <label>Moving Offer Band Text</label><input id="offerBandText">
+  <!-- MAIN ADMIN APP -->
+  <div id="appScreen">
+    <header>
+      <div class="brand">TriNexo <span>Admin</span></div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('products', this)">Products</button>
+      <button class="tab-btn" onclick="switchTab('hero', this)">Hero Banner</button>
+      <button class="tab-btn" onclick="switchTab('branding', this)">Theme & Branding</button>
+      <button class="tab-btn" onclick="switchTab('categories', this)">Categories</button>
+      <button class="tab-btn" onclick="switchTab('pages', this)">Pages</button>
+      <button class="tab-btn" onclick="switchTab('security', this)">Security</button>
     </div>
 
-    <div class="box">
-      <h3>Header & Branding</h3>
-      <label>Brand Name</label><input id="brandName">
-      <label>Logo URL (Optional)</label><input id="logoUrl">
-      <label>Search Placeholder</label><input id="searchPlaceholder">
-    </div>
+    <main>
+      <!-- PRODUCTS TAB -->
+      <section id="tab-products" class="tab-panel active">
+        <div class="card">
+          <h2 id="productFormTitle">Add New Product</h2>
+          <input type="hidden" id="editProductId" />
+          <div class="grid-2">
+            <div class="field">
+              <label>Product Title</label>
+              <input type="text" id="pTitle" placeholder="e.g. Wireless Headphones" />
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select id="pCategory"></select>
+            </div>
+            <div class="field">
+              <label>Price</label>
+              <input type="number" id="pPrice" placeholder="999" />
+            </div>
+            <div class="field">
+              <label>Compare-At Price (Original / Cut Price)</label>
+              <input type="number" id="pComparePrice" placeholder="1499" />
+            </div>
+            <div class="field">
+              <label>Stock Quantity</label>
+              <input type="number" id="pStock" value="10" />
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <div class="checkbox-row">
+                <input type="checkbox" id="pActive" checked />
+                <span>Visible in store</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Sizes (comma separated, e.g. S, M, L, XL)</label>
+              <input type="text" id="pSizes" placeholder="S, M, L, XL" />
+            </div>
+            <div class="field">
+              <label>Colors (comma separated, e.g. Black, White, Blue)</label>
+              <input type="text" id="pColors" placeholder="Black, White" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea id="pDescription" placeholder="Product details..."></textarea>
+          </div>
+          <div class="field">
+            <label>Product Images (Upload multiple)</label>
+            <input type="file" id="pImageUpload" accept="image/*" multiple onchange="uploadProductImages(this)" />
+            <div id="pImagesPreview" class="img-list"></div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" onclick="saveProduct()">Save Product</button>
+            <button class="btn btn-secondary" onclick="resetProductForm()">Clear Form</button>
+          </div>
+        </div>
 
-    <div class="box">
-      <h3>Support & Footer</h3>
-      <label>WhatsApp Number (with country code)</label><input id="waNum">
-      <div class="row">
-        <div><label>WhatsApp Icon/Emoji</label><input id="waIcon"></div>
-        <div><label>AI Icon/Emoji</label><input id="aiIcon"></div>
-      </div>
-      <label>Footer About</label><textarea id="footAbout" rows="2"></textarea>
-      <label>Footer Email</label><input id="footEmail">
-      <label>Copyright Text</label><input id="footCopy">
-    </div>
+        <div class="card">
+          <h2>All Products (<span id="productCount">0</span>)</h2>
+          <div id="productsList"></div>
+        </div>
+      </section>
 
-    <div class="box">
-      <h3>Raw JSON Control (Slides, Categories, Products)</h3>
-      <label>Hero Slides (JSON)</label><textarea id="slidesJson" rows="5"></textarea>
-      <label>Products (JSON)</label><textarea id="productsJson" rows="6"></textarea>
-      <button onclick="saveAll()">Save All Changes Live</button>
-    </div>
+      <!-- HERO TAB -->
+      <section id="tab-hero" class="tab-panel">
+        <div class="card">
+          <h2>Hero Banner (Image or Video)</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label>Hero Media Type</label>
+              <select id="hType">
+                <option value="image">Image</option>
+                <option value="video">Video (MP4 / WebM)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Upload Hero Image or Video</label>
+              <input type="file" accept="image/*,video/*" onchange="uploadHeroMedia(this)" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Media URL (Auto-filled on upload)</label>
+            <input type="text" id="hMediaUrl" placeholder="/uploads/..." />
+            <div id="heroPreview"></div>
+          </div>
+          <div class="field">
+            <label>Hero Title</label>
+            <input type="text" id="hTitle" />
+          </div>
+          <div class="field">
+            <label>Hero Subtitle</label>
+            <textarea id="hSubtitle" style="min-height:70px;"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Button Text</label>
+              <input type="text" id="hCtaText" placeholder="Shop Now" />
+            </div>
+            <div class="field">
+              <label>Button Link</label>
+              <input type="text" id="hCtaLink" placeholder="#products" />
+            </div>
+          </div>
+          <button class="btn" onclick="saveHero()">Save Hero Banner</button>
+        </div>
+      </section>
 
-    <div class="box">
-      <h3>Admin Security</h3>
-      <label>New Username</label><input id="newU">
-      <label>New Password</label><input id="newP" type="password">
-      <button onclick="saveSecurity()">Update Login Credentials</button>
-    </div>
+      <!-- BRANDING & THEME TAB -->
+      <section id="tab-branding" class="tab-panel">
+        <div class="card">
+          <h2>Store Branding & Colors</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label>Store Name</label>
+              <input type="text" id="sName" />
+            </div>
+            <div class="field">
+              <label>Store Name Color</label>
+              <input type="color" id="sNameColor" />
+            </div>
+            <div class="field">
+              <label>Store Font Family</label>
+              <input type="text" id="sFont" placeholder="Inter, sans-serif" />
+            </div>
+            <div class="field">
+              <label>WhatsApp Number (with country code)</label>
+              <input type="text" id="sWaNum" placeholder="97412345678" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Background Color</label>
+              <input type="color" id="cBg" />
+            </div>
+            <div class="field">
+              <label>Surface / Card Color</label>
+              <input type="color" id="cSurface" />
+            </div>
+            <div class="field">
+              <label>Text Color</label>
+              <input type="color" id="cText" />
+            </div>
+            <div class="field">
+              <label>Primary Button Color</label>
+              <input type="color" id="cPrimary" />
+            </div>
+            <div class="field">
+              <label>Accent Color</label>
+              <input type="color" id="cAccent" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Search Bar Placeholder</label>
+            <input type="text" id="sSearchPlaceholder" />
+            <div class="checkbox-row">
+              <input type="checkbox" id="sSearchEnabled" />
+              <span>Enable Search Bar</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Store Logo</label>
+              <input type="text" id="sLogoUrl" placeholder="URL or upload below" />
+              <input type="file" accept="image/*" onchange="uploadSingleSetting(this, 'sLogoUrl', 'logoPreview')" />
+              <div id="logoPreview"></div>
+            </div>
+            <div class="field">
+              <label>Custom WhatsApp Icon</label>
+              <input type="text" id="sWaIconUrl" placeholder="URL or upload below" />
+              <input type="file" accept="image/*" onchange="uploadSingleSetting(this, 'sWaIconUrl', 'waIconPreview')" />
+              <div id="waIconPreview"></div>
+            </div>
+            <div class="field">
+              <label>Custom AI Assistant Icon</label>
+              <input type="text" id="sAiIconUrl" placeholder="URL or upload below" />
+              <input type="file" accept="image/*" onchange="uploadSingleSetting(this, 'sAiIconUrl', 'aiIconPreview')" />
+              <div id="aiIconPreview"></div>
+            </div>
+          </div>
+          <button class="btn" onclick="saveSettings()">Save Theme & Branding</button>
+        </div>
+      </section>
+
+      <!-- CATEGORIES TAB -->
+      <section id="tab-categories" class="tab-panel">
+        <div class="card">
+          <h2>Manage Categories</h2>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Har category ko comma (,) se alag karein.</p>
+          <div class="field">
+            <textarea id="catInput" placeholder="Electronics, Clothing, Accessories, Home"></textarea>
+          </div>
+          <button class="btn" onclick="saveCategories()">Save Categories</button>
+        </div>
+      </section>
+
+      <!-- PAGES TAB -->
+      <section id="tab-pages" class="tab-panel">
+        <div class="card">
+          <h2>Store Pages & Policies</h2>
+          <div class="field">
+            <label>Privacy Policy</label>
+            <textarea id="pgPrivacy"></textarea>
+          </div>
+          <div class="field">
+            <label>Terms & Conditions</label>
+            <textarea id="pgTerms"></textarea>
+          </div>
+          <div class="field">
+            <label>Shipping Policy</label>
+            <textarea id="pgShipping"></textarea>
+          </div>
+          <div class="field">
+            <label>Refund Policy</label>
+            <textarea id="pgRefund"></textarea>
+          </div>
+          <button class="btn" onclick="savePages()">Save All Pages</button>
+        </div>
+      </section>
+
+      <!-- SECURITY TAB -->
+      <section id="tab-security" class="tab-panel">
+        <div class="card">
+          <h2>Change Admin Password</h2>
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" id="newPassword" placeholder="Minimum 4 characters" />
+          </div>
+          <button class="btn" onclick="changePassword()">Update Password</button>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <div id="toast"></div>
 
   <script>
-    let token = "";
-    let storeData = {};
+    const API_BASE = 'https://trinexo-backend.onrender.com';
+
+    let adminPassword = sessionStorage.getItem('trinexo_admin_pw') || '';
+    let storeData = null;
+    let currentProductImages = [];
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isError ? 'error' : '';
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function mediaFullUrl(url) {
+      if (!url) return '';
+      if (url.startsWith('http') || url.startsWith('data:')) return url;
+      return API_BASE + url;
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}), 'x-admin-password': adminPassword };
+      if (!(options.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(API_BASE + path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
 
     async function login() {
-      const res = await fetch(`${window.BACKEND_URL}/api/admin/login`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: u.value, password: p.value })
-      });
-      const d = await res.json();
-      if (!d.success) return alert("Wrong username or password!");
-      token = d.token;
-      loginBox.classList.add('hidden');
-      panel.classList.remove('hidden');
-      loadCurrent();
+      const pw = document.getElementById('loginPassword').value.trim();
+      if (!pw) return showToast('Password daalein', true);
+      try {
+        const res = await fetch(API_BASE + '/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw })
+        });
+        if (!res.ok) throw new Error('Wrong password');
+        adminPassword = pw;
+        sessionStorage.setItem('trinexo_admin_pw', pw);
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'block';
+        await loadStore();
+      } catch (err) {
+        showToast(err.message, true);
+      }
     }
 
-    async function loadCurrent() {
-      const res = await fetch(`${window.BACKEND_URL}/api/store`);
-      storeData = await res.json();
-      primaryColor.value = storeData.theme.primaryColor;
-      accentColor.value = storeData.theme.accentColor;
-      bgColor.value = storeData.theme.bgColor;
-      textColor.value = storeData.theme.textColor;
-      offerBandText.value = storeData.theme.offerBandText;
-      brandName.value = storeData.header.brandName;
-      logoUrl.value = storeData.header.logoUrl;
-      searchPlaceholder.value = storeData.header.searchPlaceholder;
-      waNum.value = storeData.support.whatsappNumber;
-      waIcon.value = storeData.support.whatsappIcon;
-      aiIcon.value = storeData.support.aiIcon;
-      footAbout.value = storeData.footer.about;
-      footEmail.value = storeData.footer.email;
-      footCopy.value = storeData.footer.copyright;
-      slidesJson.value = JSON.stringify(storeData.heroSlides, null, 2);
-      productsJson.value = JSON.stringify(storeData.products, null, 2);
+    function logout() {
+      sessionStorage.removeItem('trinexo_admin_pw');
+      adminPassword = '';
+      document.getElementById('appScreen').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
     }
 
-    async function saveAll() {
-      const updates = {
-        theme: { primaryColor: primaryColor.value, accentColor: accentColor.value, bgColor: bgColor.value, textColor: textColor.value, offerBandText: offerBandText.value },
-        header: { brandName: brandName.value, logoUrl: logoUrl.value, searchPlaceholder: searchPlaceholder.value },
-        support: { whatsappNumber: waNum.value, whatsappIcon: waIcon.value, aiIcon: aiIcon.value },
-        footer: { about: footAbout.value, email: footEmail.value, copyright: footCopy.value },
-        heroSlides: JSON.parse(slidesJson.value),
-        products: JSON.parse(productsJson.value),
-        categories: storeData.categories
-      };
-      const res = await fetch(`${window.BACKEND_URL}/api/admin/update`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, updates })
-      });
-      const out = await res.json();
-      alert(out.success ? "Saved! Refresh your live store to see changes." : "Error saving!");
+    async function loadStore() {
+      try {
+        const res = await fetch(API_BASE + '/api/store');
+        storeData = await res.json();
+        populateUI();
+      } catch (err) {
+        showToast('Backend se connect nahi ho paya: ' + err.message, true);
+      }
     }
 
-    async function saveSecurity() {
-      await fetch(`${window.BACKEND_URL}/api/admin/security`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, username: newU.value, password: newP.value })
-      });
-      alert("Login credentials updated!");
-    }
-  </script>
-</body>
-</html>
+    function populateUI() {
+      const s = storeData.settings || {};
+      const c = s.colors || {};
+      document.getElementById('sName').value = s.storeName || '';
+      document.getElementById('sNameColor').value = s.storeNameColor || '#111827';
+      document.getElementById('sFont').value = s.storeNameFont || 'Inter, sans-serif';
+      document.getElementById('sWaNum').value = s.whatsappNumber || '';
+      document.getElementById('sSearchPlaceholder').value = s.searchBarPlaceholder || '';
+      document.getElementById('sSearchEnabled').checked = s.searchBarEnabled !== false;
+      document.getElementById('sLogoUrl').value = s.logoUrl || '';
+      document.getElementById('sWaIconUrl').value = s.whatsappIconUrl || '';
+      document.getElementById('sAiIconUrl').value = s.aiIconUrl || '';
+      document.getElementById('cBg').value = c.background
