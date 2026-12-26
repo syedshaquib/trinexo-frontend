@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TriNexo Admin Portal</title>
+  <script>window.BACKEND_URL = "https://trinexo-backend.onrender.com";</script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
+    .box { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    h2, h3 { margin-top: 0; }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+    input, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input[type="color"] { height: 40px; padding: 2px; }
+    button { background: #111; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; width: 100%; margin-top: 12px; }
+    .hidden { display: none; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h2>TriNexo Admin Login</h2>
+    <label>Username</label><input id="u" value="admin">
+    <label>Password</label><input id="p" type="password" placeholder="trinexo@2026">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="box">
+      <h3>Theme & Colors</h3>
+      <div class="row">
+        <div><label>Primary Color</label><input type="color" id="primaryColor"></div>
+        <div><label>Accent Color</label><input type="color" id="accentColor"></div>
+        <div><label>Background Color</label><input type="color" id="bgColor"></div>
+        <div><label>Text Color</label><input type="color" id="textColor"></div>
+      </div>
+      <label>Moving Offer Band Text</label><input id="offerBandText">
+    </div>
+
+    <div class="box">
+      <h3>Header & Branding</h3>
+      <label>Brand Name</label><input id="brandName">
+      <label>Logo URL (Optional)</label><input id="logoUrl">
+      <label>Search Placeholder</label><input id="searchPlaceholder">
+    </div>
+
+    <div class="box">
+      <h3>Support & Footer</h3>
+      <label>WhatsApp Number (with country code)</label><input id="waNum">
+      <div class="row">
+        <div><label>WhatsApp Icon/Emoji</label><input id="waIcon"></div>
+        <div><label>AI Icon/Emoji</label><input id="aiIcon"></div>
+      </div>
+      <label>Footer About</label><textarea id="footAbout" rows="2"></textarea>
+      <label>Footer Email</label><input id="footEmail">
+      <label>Copyright Text</label><input id="footCopy">
+    </div>
+
+    <div class="box">
+      <h3>Raw JSON Control (Slides, Categories, Products)</h3>
+      <label>Hero Slides (JSON)</label><textarea id="slidesJson" rows="5"></textarea>
+      <label>Products (JSON)</label><textarea id="productsJson" rows="6"></textarea>
+      <button onclick="saveAll()">Save All Changes Live</button>
+    </div>
+
+    <div class="box">
+      <h3>Admin Security</h3>
+      <label>New Username</label><input id="newU">
+      <label>New Password</label><input id="newP" type="password">
+      <button onclick="saveSecurity()">Update Login Credentials</button>
+    </div>
+  </div>
+
+  <script>
+    let token = "";
+    let storeData = {};
+
+    async function login() {
+      const res = await fetch(`${window.BACKEND_URL}/api/admin/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u.value, password: p.value })
+      });
+      const d = await res.json();
+      if (!d.success) return alert("Wrong username or password!");
+      token = d.token;
+      loginBox.classList.add('hidden');
+      panel.classList.remove('hidden');
+      loadCurrent();
+    }
+
+    async function loadCurrent() {
+      const res = await fetch(`${window.BACKEND_URL}/api/store`);
+      storeData = await res.json();
+      primaryColor.value = storeData.theme.primaryColor;
+      accentColor.value = storeData.theme.accentColor;
+      bgColor.value = storeData.theme.bgColor;
+      textColor.value = storeData.theme.textColor;
+      offerBandText.value = storeData.theme.offerBandText;
+      brandName.value = storeData.header.brandName;
+      logoUrl.value = storeData.header.logoUrl;
+      searchPlaceholder.value = storeData.header.searchPlaceholder;
+      waNum.value = storeData.support.whatsappNumber;
+      waIcon.value = storeData.support.whatsappIcon;
+      aiIcon.value = storeData.support.aiIcon;
+      footAbout.value = storeData.footer.about;
+      footEmail.value = storeData.footer.email;
+      footCopy.value = storeData.footer.copyright;
+      slidesJson.value = JSON.stringify(storeData.heroSlides, null, 2);
+      productsJson.value = JSON.stringify(storeData.products, null, 2);
+    }
+
+    async function saveAll() {
+      const updates = {
+        theme: { primaryColor: primaryColor.value, accentColor: accentColor.value, bgColor: bgColor.value, textColor: textColor.value, offerBandText: offerBandText.value },
+        header: { brandName: brandName.value, logoUrl: logoUrl.value, searchPlaceholder: searchPlaceholder.value },
+        support: { whatsappNumber: waNum.value, whatsappIcon: waIcon.value, aiIcon: aiIcon.value },
+        footer: { about: footAbout.value, email: footEmail.value, copyright: footCopy.value },
+        heroSlides: JSON.parse(slidesJson.value),
+        products: JSON.parse(productsJson.value),
+        categories: storeData.categories
+      };
+      const res = await fetch(`${window.BACKEND_URL}/api/admin/update`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, updates })
+      });
+      const out = await res.json();
+      alert(out.success ? "Saved! Refresh your live store to see changes." : "Error saving!");
+    }
+
+    async function saveSecurity() {
+      await fetch(`${window.BACKEND_URL}/api/admin/security`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, username: newU.value, password: newP.value })
+      });
+      alert("Login credentials updated!");
+    }
+  </script>
+</body>
+</html>
