@@ -20,7 +20,6 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
     a { color: inherit; text-decoration: none; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 30;
       background: var(--bg); border-bottom: 1px solid var(--border);
@@ -40,7 +39,6 @@
       font-size: 14px; outline: none;
     }
 
-    /* Hamburger Menu */
     .menu-wrap { position: relative; }
     .menu-btn {
       width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
@@ -63,7 +61,6 @@
     .menu-dropdown button:last-child { border-bottom: none; }
     .menu-dropdown button:hover { background: var(--surface); }
 
-    /* Hero */
     .hero {
       position: relative; width: 100%; min-height: 360px; max-height: 520px;
       overflow: hidden; background: #111827; color: #fff;
@@ -72,9 +69,7 @@
     .hero img, .hero video {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72;
     }
-    .hero-content {
-      position: relative; z-index: 2; padding: 32px 20px; max-width: 720px;
-    }
+    .hero-content { position: relative; z-index: 2; padding: 32px 20px; max-width: 720px; }
     .hero-content h1 { font-size: clamp(28px, 5vw, 46px); font-weight: 800; margin-bottom: 10px; }
     .hero-content p { font-size: 16px; opacity: 0.92; margin-bottom: 20px; }
     .btn {
@@ -86,7 +81,6 @@
     .btn-wa { background: #25d366; }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
-    /* Categories */
     .cats-bar {
       display: flex; gap: 8px; overflow-x: auto; padding: 16px 16px 6px;
       max-width: 1200px; margin: 0 auto;
@@ -98,11 +92,8 @@
     }
     .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Products Grid */
     .container { max-width: 1200px; margin: 0 auto; padding: 16px 16px 90px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
     @media (min-width: 768px) {
       .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
     }
@@ -121,7 +112,6 @@
     .price { font-size: 16px; font-weight: 800; color: var(--text); }
     .compare-price { font-size: 13px; color: var(--muted); text-decoration: line-through; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60;
       display: none; align-items: center; justify-content: center; padding: 16px;
@@ -143,7 +133,6 @@
     .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .action-row .btn { flex: 1; min-width: 130px; }
 
-    /* Forms */
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
     .field input, .field textarea, .field select {
@@ -152,7 +141,6 @@
     }
     .field textarea { resize: vertical; min-height: 70px; }
 
-    /* Cart Items */
     .cart-item {
       display: flex; gap: 10px; align-items: center; padding: 10px 0;
       border-bottom: 1px solid var(--border);
@@ -166,12 +154,27 @@
       width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
       background: var(--surface); cursor: pointer; font-weight: 700;
     }
-    .cart-total {
-      display: flex; justify-content: space-between; font-size: 16px; font-weight: 800;
-      padding: 12px 0;
+    .cart-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; padding: 12px 0; }
+
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-tabs button { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; cursor: pointer; }
+    .auth-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .history-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+
+    /* AI Chat Box */
+    .ai-chat-box {
+      display: flex; flex-direction: column; height: 320px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); padding: 10px; overflow-y: auto; gap: 8px; margin-bottom: 10px;
+    }
+    .ai-msg { padding: 8px 12px; border-radius: 12px; max-width: 85%; font-size: 14px; line-height: 1.4; }
+    .ai-msg.bot { background: var(--bg); border: 1px solid var(--border); align-self: flex-start; }
+    .ai-msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .ai-input-row { display: flex; gap: 8px; }
+    .ai-input-row input {
+      flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 99px;
+      background: var(--surface); color: var(--text); outline: none; font-size: 14px;
     }
 
-    /* Transparent Floating Carry Bag */
     .bag-fab {
       position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
       z-index: 45; width: 54px; height: 54px; border-radius: 16px;
@@ -189,7 +192,6 @@
       display: flex; align-items: center; justify-content: center; padding: 0 5px;
     }
 
-    /* Footer */
     footer {
       background: var(--surface); border-top: 1px solid var(--border);
       padding: 24px 16px; text-align: center; font-size: 13px; color: var(--muted);
@@ -197,7 +199,6 @@
     .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
     .footer-links button { background: none; border: none; color: var(--text); font-size: 13px; cursor: pointer; text-decoration: underline; }
 
-    /* Floating WhatsApp & AI */
     .fab-stack {
       position: fixed; bottom: 20px; right: 16px; z-index: 40;
       display: flex; flex-direction: column; gap: 10px;
@@ -211,7 +212,6 @@
     .fab img { width: 100%; height: 100%; object-fit: cover; }
     .fab-wa { background: #25d366; }
 
-    /* Toast */
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: #111827; color: #fff; padding: 10px 18px; border-radius: 99px;
@@ -232,13 +232,12 @@
       <div class="search-box" id="searchBox">
         <input type="text" id="searchInput" placeholder="Search products..." oninput="renderProducts()" />
       </div>
-
-      <!-- Hamburger Menu (☰) next to Search Bar -->
       <div class="menu-wrap">
         <button class="menu-btn" onclick="toggleMenu(event)" aria-label="Menu">☰</button>
         <div class="menu-dropdown" id="menuDropdown">
           <button id="menuLoginBtn" onclick="openLoginModal()">👤 Login / Account</button>
           <button onclick="openCartModal(); closeMenu();">🛍️ My Carry Bag</button>
+          <button onclick="openAiModal(); closeMenu();">🤖 AI Assistant</button>
           <button onclick="openPolicy('Privacy Policy', 'privacyPolicy'); closeMenu();">Privacy Policy</button>
           <button onclick="openPolicy('Terms & Conditions', 'terms'); closeMenu();">Terms & Conditions</button>
         </div>
@@ -273,7 +272,6 @@
     <div id="footerCopy">© 2026 TriNexo. All rights reserved.</div>
   </footer>
 
-  <!-- Transparent Floating Carry Bag -->
   <button class="bag-fab" onclick="openCartModal()" title="Open Cart">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
@@ -315,7 +313,6 @@
       <button class="modal-close" onclick="closeModal('cartModal')">×</button>
       <h2 id="cartModalTitle" style="margin-bottom:12px;">Your Carry Bag</h2>
 
-      <!-- Step 1: Cart View -->
       <div id="cartView">
         <div id="cartItems"></div>
         <div class="cart-total">
@@ -325,7 +322,6 @@
         <button class="btn btn-accent" style="width:100%;" id="proceedCheckoutBtn" onclick="showCheckoutForm()">Proceed to Checkout</button>
       </div>
 
-      <!-- Step 2: Checkout Form -->
       <form id="checkoutForm" style="display:none;" onsubmit="submitOrder(event)">
         <div class="field">
           <label>Full Name *</label>
@@ -334,6 +330,10 @@
         <div class="field">
           <label>Phone Number *</label>
           <input type="tel" id="custPhone" required placeholder="+974 / +91..." />
+        </div>
+        <div class="field">
+          <label>Email (Optional — for Order Confirmation Email)</label>
+          <input type="email" id="custEmail" placeholder="you@example.com" />
         </div>
         <div class="field">
           <label>Delivery Address *</label>
@@ -346,6 +346,7 @@
             <option value="UPI">UPI / Online Payment</option>
           </select>
         </div>
+        <div id="upiInfoBox" style="display:none; font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
         <div class="cart-total">
           <span>Order Total</span>
           <span id="checkoutTotalAmt">0</span>
@@ -358,30 +359,58 @@
     </div>
   </div>
 
-  <!-- Customer Login Modal -->
+  <!-- Customer Login & Order History Modal -->
   <div class="modal-backdrop" id="loginModal" onclick="if(event.target===this) closeModal('loginModal')">
     <div class="modal">
       <button class="modal-close" onclick="closeModal('loginModal')">×</button>
-      <h2 style="margin-bottom:10px;">Customer Account</h2>
+      <h2 style="margin-bottom:12px;">Customer Account</h2>
+
       <div id="loggedOutView">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Sign in to save your details for faster checkout.</p>
-        <form onsubmit="handleCustomerLogin(event)">
-          <div class="field">
+        <div class="auth-tabs">
+          <button type="button" id="tabLoginBtn" class="active" onclick="setAuthMode('login')">Sign In</button>
+          <button type="button" id="tabRegBtn" onclick="setAuthMode('register')">Create Account</button>
+        </div>
+        <form onsubmit="handleAuthSubmit(event)">
+          <div class="field" id="authNameField" style="display:none;">
             <label>Full Name</label>
-            <input type="text" id="loginName" required placeholder="Your Name" />
+            <input type="text" id="authName" placeholder="Your Full Name" />
           </div>
           <div class="field">
-            <label>Phone or Email</label>
-            <input type="text" id="loginContact" required placeholder="Phone or Email" />
+            <label>Email or Phone</label>
+            <input type="text" id="authContact" required placeholder="Email or Phone" />
           </div>
-          <button type="submit" class="btn btn-accent" style="width:100%;">Continue</button>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="authPassword" required minlength="4" placeholder="Minimum 4 characters" />
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;" id="authSubmitBtn">Sign In</button>
         </form>
       </div>
+
       <div id="loggedInView" style="display:none;">
-        <p style="font-size:14px; margin-bottom:14px;">Welcome, <strong id="accountUserName"></strong>!</p>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;" id="accountUserContact"></p>
+        <p style="font-size:14px; margin-bottom:4px;">Welcome, <strong id="accountUserName"></strong>!</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="accountUserContact"></p>
+        <h3 style="font-size:15px; margin-bottom:8px;">My Order History</h3>
+        <div id="orderHistoryList" style="max-height:220px; overflow-y:auto; margin-bottom:14px;">
+          <p style="font-size:13px; color:var(--muted);">Loading orders...</p>
+        </div>
         <button class="btn btn-outline" style="width:100%;" onclick="handleCustomerLogout()">Logout</button>
       </div>
+    </div>
+  </div>
+
+  <!-- AI Assistant Chat Modal -->
+  <div class="modal-backdrop" id="aiModal" onclick="if(event.target===this) closeModal('aiModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('aiModal')">×</button>
+      <h2 style="margin-bottom:10px;">AI Shopping Assistant</h2>
+      <div class="ai-chat-box" id="aiChatBox">
+        <div class="ai-msg bot">Hi! I'm your TriNexo AI assistant. Ask me about any product, price, or payment option.</div>
+      </div>
+      <form class="ai-input-row" onsubmit="sendAiMessage(event)">
+        <input type="text" id="aiInput" placeholder="Ask something..." required />
+        <button type="submit" class="btn btn-accent" id="aiSendBtn">Send</button>
+      </form>
     </div>
   </div>
 
@@ -396,7 +425,7 @@
 
   <!-- Floating WhatsApp & AI Buttons -->
   <div class="fab-stack">
-    <button class="fab" id="aiFab" title="AI Assistant" onclick="alert('AI Assistant coming soon!')" style="display:none;">AI</button>
+    <button class="fab" id="aiFab" title="AI Assistant" onclick="openAiModal()">AI</button>
     <button class="fab fab-wa" id="waFab" title="Chat on WhatsApp" onclick="openWhatsApp()" style="display:none;">WA</button>
   </div>
 
@@ -410,6 +439,7 @@
     let activeProduct = null;
     let selectedSize = '';
     let selectedColor = '';
+    let authMode = 'login';
     let cart = JSON.parse(localStorage.getItem('trinexo_cart') || '[]');
     let customer = JSON.parse(localStorage.getItem('trinexo_customer') || 'null');
 
@@ -429,6 +459,7 @@
     async function init() {
       updateBagBadge();
       updateAccountUI();
+      document.getElementById('payMethod').addEventListener('change', updateUpiInfo);
       try {
         const res = await fetch(API_BASE + '/api/store');
         storeData = await res.json();
@@ -475,9 +506,20 @@
         if (s.whatsappIconUrl) wa.innerHTML = `<img src="${mediaUrl(s.whatsappIconUrl)}" alt="WA" />`;
       }
       if (s.aiIconUrl) {
-        const ai = document.getElementById('aiFab');
-        ai.style.display = 'flex';
-        ai.innerHTML = `<img src="${mediaUrl(s.aiIconUrl)}" alt="AI" />`;
+        document.getElementById('aiFab').innerHTML = `<img src="${mediaUrl(s.aiIconUrl)}" alt="AI" />`;
+      }
+      updateUpiInfo();
+    }
+
+    function updateUpiInfo() {
+      const box = document.getElementById('upiInfoBox');
+      const method = document.getElementById('payMethod').value;
+      const upiId = storeData?.settings?.payments?.upiId || storeData?.settings?.upiId || 'drsyedshaquib-2@okicici';
+      if (method === 'UPI') {
+        box.style.display = 'block';
+        box.textContent = `Pay to UPI ID: ${upiId}`;
+      } else {
+        box.style.display = 'none';
       }
     }
 
@@ -490,7 +532,7 @@
       const wrap = document.getElementById('heroMediaWrap');
       if (h.mediaUrl) {
         const src = mediaUrl(h.mediaUrl);
-        wrap.innerHTML = h.type === 'video'
+        wrap.innerHTML = (h.type === 'video' || h.mediaType === 'video')
           ? `<video src="${src}" autoplay muted loop playsinline></video>`
           : `<img src="${src}" alt="Hero" />`;
       }
@@ -539,7 +581,7 @@
             <div class="card-title">${p.title || ''}</div>
             <div class="price-row">
               <span class="price">${p.price}</span>
-              ${p.compareAtPrice > p.price ? `<span class="compare-price">${p.compareAtPrice}</span>` : ''}
+              ${(p.compareAtPrice || p.comparePrice) > p.price ? `<span class="compare-price">${p.compareAtPrice || p.comparePrice}</span>` : ''}
             </div>
           </div>
         </div>
@@ -555,7 +597,8 @@
       document.getElementById('mImg').src = p.images && p.images[0] ? mediaUrl(p.images[0]) : '';
       document.getElementById('mTitle').textContent = p.title || '';
       document.getElementById('mPrice').textContent = p.price;
-      document.getElementById('mCompare').textContent = p.compareAtPrice > p.price ? p.compareAtPrice : '';
+      const cmp = p.compareAtPrice || p.comparePrice || 0;
+      document.getElementById('mCompare').textContent = cmp > p.price ? cmp : '';
       document.getElementById('mDesc').textContent = p.description || '';
 
       const sw = document.getElementById('mSizesWrap');
@@ -589,24 +632,20 @@
       el.classList.add('selected');
     }
 
-    /* Cart Logic */
+    /* Cart */
     function saveCart() {
       localStorage.setItem('trinexo_cart', JSON.stringify(cart));
       updateBagBadge();
     }
-
     function updateBagBadge() {
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById('bagCount').textContent = totalQty;
+      document.getElementById('bagCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
     }
-
     function addToCart() {
       if (!activeProduct) return;
       const key = `${activeProduct.id}__${selectedSize}__${selectedColor}`;
       const existing = cart.find(x => x.key === key);
-      if (existing) {
-        existing.qty += 1;
-      } else {
+      if (existing) existing.qty += 1;
+      else {
         cart.push({
           key,
           id: activeProduct.id,
@@ -622,7 +661,6 @@
       closeModal('productModal');
       showToast('Added to Carry Bag');
     }
-
     function changeQty(key, delta) {
       const item = cart.find(x => x.key === key);
       if (!item) return;
@@ -631,23 +669,19 @@
       saveCart();
       renderCart();
     }
-
     function getCartTotal() {
       return cart.reduce((sum, x) => sum + (x.price * x.qty), 0);
     }
-
     function openCartModal() {
       showCartView();
       renderCart();
       document.getElementById('cartModal').style.display = 'flex';
     }
-
     function renderCart() {
       const wrap = document.getElementById('cartItems');
       const total = getCartTotal();
       document.getElementById('cartTotalAmt').textContent = total.toFixed(2);
       document.getElementById('checkoutTotalAmt').textContent = total.toFixed(2);
-
       if (!cart.length) {
         wrap.innerHTML = '<p style="color:var(--muted); font-size:14px; padding:16px 0;">Your Carry Bag is empty.</p>';
         document.getElementById('proceedCheckoutBtn').disabled = true;
@@ -656,7 +690,6 @@
       }
       document.getElementById('proceedCheckoutBtn').disabled = false;
       document.getElementById('proceedCheckoutBtn').style.opacity = '1';
-
       wrap.innerHTML = cart.map(item => `
         <div class="cart-item">
           <img src="${item.image}" alt="" />
@@ -672,7 +705,6 @@
         </div>
       `).join('');
     }
-
     function showCheckoutForm() {
       if (!cart.length) return;
       document.getElementById('cartModalTitle').textContent = 'Checkout Details';
@@ -680,10 +712,14 @@
       document.getElementById('checkoutForm').style.display = 'block';
       if (customer) {
         document.getElementById('custName').value = customer.name || '';
-        if (!document.getElementById('custPhone').value) document.getElementById('custPhone').value = customer.contact || '';
+        if (customer.contact && customer.contact.includes('@')) {
+          document.getElementById('custEmail').value = customer.contact;
+        } else if (!document.getElementById('custPhone').value) {
+          document.getElementById('custPhone').value = customer.contact || '';
+        }
       }
+      updateUpiInfo();
     }
-
     function showCartView() {
       document.getElementById('cartModalTitle').textContent = 'Your Carry Bag';
       document.getElementById('checkoutForm').style.display = 'none';
@@ -697,9 +733,11 @@
       btn.textContent = 'Placing Order...';
 
       const payload = {
+        customerContact: customer ? customer.contact : '',
         customer: {
           name: document.getElementById('custName').value.trim(),
           phone: document.getElementById('custPhone').value.trim(),
+          email: document.getElementById('custEmail').value.trim(),
           address: document.getElementById('custAddress').value.trim()
         },
         paymentMethod: document.getElementById('payMethod').value,
@@ -714,7 +752,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error('Backend order route not ready');
+        if (!res.ok) throw new Error('Order failed');
         cart = [];
         saveCart();
         closeModal('cartModal');
@@ -730,20 +768,28 @@
       }
     }
 
-    /* Hamburger Menu & Login */
+    /* Menu, Real Customer Auth & Order History */
     function toggleMenu(e) {
       e.stopPropagation();
       document.getElementById('menuDropdown').classList.toggle('open');
     }
-    function closeMenu() {
-      document.getElementById('menuDropdown').classList.remove('open');
-    }
+    function closeMenu() { document.getElementById('menuDropdown').classList.remove('open'); }
     document.addEventListener('click', closeMenu);
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegBtn').classList.toggle('active', mode === 'register');
+      document.getElementById('authNameField').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('authName').required = mode === 'register';
+      document.getElementById('authSubmitBtn').textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+    }
 
     function openLoginModal() {
       closeMenu();
       updateAccountUI();
       document.getElementById('loginModal').style.display = 'flex';
+      if (customer) loadCustomerOrders();
     }
 
     function updateAccountUI() {
@@ -761,16 +807,60 @@
       }
     }
 
-    function handleCustomerLogin(e) {
+    async function handleAuthSubmit(e) {
       e.preventDefault();
-      customer = {
-        name: document.getElementById('loginName').value.trim(),
-        contact: document.getElementById('loginContact').value.trim()
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      const endpoint = authMode === 'register' ? '/api/customer/register' : '/api/customer/login';
+      const body = {
+        name: document.getElementById('authName').value.trim(),
+        contact: document.getElementById('authContact').value.trim(),
+        password: document.getElementById('authPassword').value.trim()
       };
-      localStorage.setItem('trinexo_customer', JSON.stringify(customer));
-      updateAccountUI();
-      closeModal('loginModal');
-      showToast(`Welcome, ${customer.name}!`);
+      try {
+        const res = await fetch(API_BASE + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Authentication failed');
+        customer = data.customer;
+        localStorage.setItem('trinexo_customer', JSON.stringify(customer));
+        updateAccountUI();
+        loadCustomerOrders();
+        showToast(`Welcome, ${customer.name}!`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadCustomerOrders() {
+      if (!customer) return;
+      const listEl = document.getElementById('orderHistoryList');
+      listEl.innerHTML = '<p style="font-size:13px; color:var(--muted);">Loading orders...</p>';
+      try {
+        const res = await fetch(`${API_BASE}/api/customer/orders?contact=${encodeURIComponent(customer.contact)}`);
+        const data = await res.json();
+        const orders = data.orders || [];
+        if (!orders.length) {
+          listEl.innerHTML = '<p style="font-size:13px; color:var(--muted);">You have no orders yet.</p>';
+          return;
+        }
+        listEl.innerHTML = orders.map(o => `
+          <div class="history-card">
+            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">
+              <span>Order #${o.id}</span>
+              <span>${o.status || 'Pending'}</span>
+            </div>
+            <div style="color:var(--muted);">Total: ${o.total} | ${o.paymentMethod || 'COD'}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = '<p style="font-size:13px; color:var(--muted);">Could not load order history.</p>';
+      }
     }
 
     function handleCustomerLogout() {
@@ -781,14 +871,50 @@
       showToast('Logged out');
     }
 
+    /* AI Assistant Chat */
+    function openAiModal() {
+      document.getElementById('aiModal').style.display = 'flex';
+    }
+
+    async function sendAiMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      const box = document.getElementById('aiChatBox');
+      const btn = document.getElementById('aiSendBtn');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      box.innerHTML += `<div class="ai-msg user">${msg}</div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+      btn.disabled = true;
+
+      const loadingId = 'ai-load-' + Date.now();
+      box.innerHTML += `<div class="ai-msg bot" id="${loadingId}">Thinking...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch(API_BASE + '/api/ai-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        document.getElementById(loadingId).textContent = data.reply || data.error || 'Please try again.';
+      } catch (err) {
+        document.getElementById(loadingId).textContent = 'Could not reach the AI assistant right now.';
+      } finally {
+        btn.disabled = false;
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
     /* WhatsApp & Policy */
     function openWhatsApp(msg = '') {
       const num = ((storeData && storeData.settings && storeData.settings.whatsappNumber) || '').replace(/\D/g, '');
       if (!num) return alert('WhatsApp number is not set in the Admin Panel yet.');
-      const url = `https://wa.me/${num}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
-      window.open(url, '_blank');
+      window.open(`https://wa.me/${num}${msg ? '?text=' + encodeURIComponent(msg) : ''}`, '_blank');
     }
-
     function orderOnWhatsApp() {
       if (!activeProduct) return;
       let msg = `Hi! I would like to order this product:\n*${activeProduct.title}*\nPrice: ${activeProduct.price}`;
@@ -796,14 +922,12 @@
       if (selectedColor) msg += `\nColor: ${selectedColor}`;
       openWhatsApp(msg);
     }
-
     function openPolicy(title, key) {
-      const text = (storeData && storeData.pages && storeData.pages[key]) || 'Not added yet.';
+      const text = (storeData && storeData.pages && (storeData.pages[key] || storeData.pages[key.replace('Policy', '').toLowerCase()])) || 'Not added yet.';
       document.getElementById('policyTitle').textContent = title;
       document.getElementById('policyBody').textContent = text;
       document.getElementById('policyModal').style.display = 'flex';
     }
-
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
     init();
