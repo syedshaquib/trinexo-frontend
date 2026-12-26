@@ -1,204 +1,418 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TriNexo Store</title>
-  <script>
-    window.BACKEND_URL = "https://trinexo-backend.onrender.com";
-  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriNexo — Store</title>
   <style>
     :root {
-      --primary: #111111;
-      --accent: #ff5722;
-      --bg: #f8f9fa;
-      --text: #111111;
+      --bg: #ffffff;
+      --surface: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #111827;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+      --radius: 12px;
+      --font: Inter, system-ui, -apple-system, sans-serif;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-
-    /* Offer Band */
-    .offer-band { background: var(--primary); color: #fff; padding: 9px 0; overflow: hidden; white-space: nowrap; font-size: 13px; }
-    .offer-track { display: inline-block; padding-left: 100%; animation: marquee 18s linear infinite; }
-    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
 
     /* Header */
-    header { background: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: var(--primary); }
-    .brand img { height: 28px; border-radius: 4px; }
-    .cart-btn { position: relative; font-size: 20px; background: none; border: none; }
-    .cart-badge { position: absolute; top: -6px; right: -8px; background: var(--accent); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 50%; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-wrap img { height: 34px; width: auto; border-radius: 6px; object-fit: contain; }
+    .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .search-box { flex: 1; min-width: 180px; max-width: 420px; }
+    .search-box input {
+      width: 100%; padding: 9px 14px; border: 1px solid var(--border);
+      border-radius: 99px; background: var(--surface); color: var(--text);
+      font-size: 14px; outline: none;
+    }
 
-    /* Search */
-    .search-box { padding: 10px 16px; background: #fff; border-bottom: 1px solid #eee; }
-    .search-box input { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 25px; font-size: 14px; outline: none; }
+    /* Hero */
+    .hero {
+      position: relative; width: 100%; min-height: 360px; max-height: 520px;
+      overflow: hidden; background: #111827; color: #fff;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+    .hero img, .hero video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72;
+    }
+    .hero-content {
+      position: relative; z-index: 2; padding: 32px 20px; max-width: 720px;
+    }
+    .hero-content h1 { font-size: clamp(28px, 5vw, 46px); font-weight: 800; margin-bottom: 10px; }
+    .hero-content p { font-size: 16px; opacity: 0.92; margin-bottom: 20px; }
+    .btn {
+      display: inline-block; background: var(--primary); color: #fff;
+      padding: 11px 24px; border-radius: 99px; font-weight: 600; font-size: 14px;
+      border: none; cursor: pointer;
+    }
+    .btn-accent { background: var(--accent); }
 
-    /* Working Swipe + Auto Hero Slider */
-    .slider-wrap { position: relative; overflow: hidden; margin: 12px 16px; border-radius: 14px; }
-    .slides { display: flex; transition: transform 0.4s ease-in-out; }
-    .slide { min-width: 100%; padding: 36px 20px; color: #fff; text-align: center; background-size: cover; background-position: center; }
-    .slide-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 11px; margin-bottom: 10px; }
-    .slide h2 { font-size: 24px; margin-bottom: 6px; }
-    .slide p { font-size: 13px; opacity: 0.9; margin-bottom: 14px; }
-    .slide button { background: #fff; color: #111; border: none; padding: 9px 20px; border-radius: 20px; font-weight: 700; font-size: 13px; }
-    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; cursor: pointer; }
-    .dot.active { width: 20px; border-radius: 4px; background: var(--primary); }
+    /* Categories */
+    .cats-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 16px 16px 6px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .cat-pill {
+      padding: 7px 16px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Sections */
-    .section { padding: 16px; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .section-head h3 { font-size: 17px; }
-    .cats { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-    .cat-card { min-width: 72px; text-align: center; font-size: 12px; }
-    .cat-icon { width: 54px; height: 54px; margin: 0 auto 6px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    /* Products Grid */
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px 16px 80px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+      cursor: pointer; transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card-img { width: 100%; aspect-ratio: 1 / 1; background: #e5e7eb; overflow: hidden; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .card-cat { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .price-row { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+    .price { font-size: 16px; font-weight: 800; color: var(--text); }
+    .compare-price { font-size: 13px; color: var(--muted); text-decoration: line-through; }
 
-    /* Products */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative; }
-    .discount { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 6px; border-radius: 4px; }
-    .card img { width: 100%; height: 140px; object-fit: cover; }
-    .card-body { padding: 10px; }
-    .card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; height: 34px; overflow: hidden; }
-    .price { font-size: 14px; font-weight: 800; color: var(--primary); }
-    .old-price { font-size: 11px; color: #888; text-decoration: line-through; margin-left: 4px; }
-    .add-btn { width: 100%; margin-top: 8px; background: var(--primary); color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: 600; font-size: 12px; }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: var(--bg); color: var(--text); border-radius: 14px;
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      padding: 20px; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px;
+      font-size: 18px; cursor: pointer;
+    }
+    .modal-img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; margin-bottom: 12px; }
+    .chip { padding: 5px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* Footer */
-    footer { background: var(--primary); color: #fff; padding: 24px 16px; margin-top: 20px; font-size: 13px; }
-    footer p { opacity: 0.8; margin: 8px 0; line-height: 1.5; }
-    .copy { text-align: center; margin-top: 16px; opacity: 0.6; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; }
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 24px 16px; text-align: center; font-size: 13px; color: var(--muted);
+    }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
+    .footer-links button { background: none; border: none; color: var(--text); font-size: 13px; cursor: pointer; text-decoration: underline; }
 
     /* Floating Buttons */
-    .fab-wrap { position: fixed; right: 16px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 200; }
-    .fab { width: 48px; height: 48px; border-radius: 50%; border: none; color: #fff; font-size: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    .fab-stack {
+      position: fixed; bottom: 20px; right: 16px; z-index: 40;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .fab {
+      width: 54px; height: 54px; border-radius: 50%; border: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; background: var(--primary); color: #fff; font-weight: 700;
+    }
+    .fab img { width: 100%; height: 100%; object-fit: cover; }
     .fab-wa { background: #25d366; }
-    .fab-ai { background: var(--accent); }
   </style>
 </head>
 <body>
-  <div class="offer-band"><div class="offer-track" id="offerText">Loading offers...</div></div>
 
   <header>
-    <div class="brand" id="brandBox"><span id="brandName">TriNexo</span></div>
-    <button class="cart-btn" onclick="alert('Cart items: ' + cartCount)">🛒<span class="cart-badge" id="cartBadge">0</span></button>
+    <div class="brand-wrap">
+      <img id="storeLogo" style="display:none;" alt="Logo" />
+      <div class="brand-name" id="storeName">TriNexo</div>
+    </div>
+    <div class="search-box" id="searchBox">
+      <input type="text" id="searchInput" placeholder="Search products..." oninput="renderProducts()" />
+    </div>
   </header>
 
-  <div class="search-box">
-    <input type="text" id="searchInput" placeholder="Search products in TriNexo...">
-  </div>
+  <section class="hero" id="heroSection" style="display:none;">
+    <div id="heroMediaWrap"></div>
+    <div class="hero-content">
+      <h1 id="heroTitle"></h1>
+      <p id="heroSubtitle"></p>
+      <a id="heroCta" class="btn btn-accent" href="#products" style="display:none;"></a>
+    </div>
+  </section>
 
-  <div class="slider-wrap" id="sliderWrap">
-    <div class="slides" id="slides"></div>
-  </div>
-  <div class="dots" id="dots"></div>
+  <div class="cats-bar" id="catsBar"></div>
 
-  <div class="section">
-    <div class="section-head"><h3>Shop by Category</h3></div>
-    <div class="cats" id="cats"></div>
-  </div>
-
-  <div class="section">
-    <div class="section-head"><h3>Trending Now</h3></div>
-    <div class="grid" id="products"></div>
-  </div>
+  <main class="container" id="products">
+    <div class="grid" id="productGrid">
+      <p style="color:var(--muted);">Loading store...</p>
+    </div>
+  </main>
 
   <footer>
-    <h3 id="footBrand">TriNexo</h3>
-    <p id="footAbout"></p>
-    <p>Email: <span id="footEmail"></span></p>
-    <div class="copy" id="footCopy"></div>
+    <div class="footer-links">
+      <button onclick="openPolicy('Privacy Policy', 'privacyPolicy')">Privacy Policy</button>
+      <button onclick="openPolicy('Terms & Conditions', 'terms')">Terms</button>
+      <button onclick="openPolicy('Shipping Policy', 'shippingPolicy')">Shipping</button>
+      <button onclick="openPolicy('Refund Policy', 'refundPolicy')">Refund</button>
+    </div>
+    <div id="footerCopy">© 2026 TriNexo. All rights reserved.</div>
   </footer>
 
-  <div class="fab-wrap">
-    <a id="waLink" class="fab fab-wa" target="_blank">💬</a>
-    <button id="aiBtn" class="fab fab-ai" onclick="alert('TriNexo AI Assistant coming online!')">✨</button>
+  <!-- Product Modal -->
+  <div class="modal-backdrop" id="productModal" onclick="if(event.target===this) closeModal('productModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('productModal')">×</button>
+      <img id="mImg" class="modal-img" alt="" />
+      <h2 id="mTitle" style="margin-bottom:6px;"></h2>
+      <div class="price-row" style="margin-bottom:10px;">
+        <span class="price" id="mPrice"></span>
+        <span class="compare-price" id="mCompare"></span>
+      </div>
+      <p id="mDesc" style="font-size:14px; color:var(--muted); margin-bottom:14px; line-height:1.5;"></p>
+      <div id="mSizesWrap" style="display:none;">
+        <strong style="font-size:13px;">Size:</strong>
+        <div class="chip-group" id="mSizes"></div>
+      </div>
+      <div id="mColorsWrap" style="display:none;">
+        <strong style="font-size:13px;">Color:</strong>
+        <div class="chip-group" id="mColors"></div>
+      </div>
+      <button class="btn" style="width:100%; background:#25d366;" onclick="orderOnWhatsApp()">Order on WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- Policy Modal -->
+  <div class="modal-backdrop" id="policyModal" onclick="if(event.target===this) closeModal('policyModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('policyModal')">×</button>
+      <h2 id="policyTitle" style="margin-bottom:10px;"></h2>
+      <div id="policyBody" style="font-size:14px; line-height:1.6; white-space:pre-wrap; color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp & AI Buttons -->
+  <div class="fab-stack">
+    <button class="fab" id="aiFab" title="AI Assistant" onclick="alert('AI Assistant coming soon!')" style="display:none;">AI</button>
+    <button class="fab fab-wa" id="waFab" title="Chat on WhatsApp" onclick="openWhatsApp()" style="display:none;">WA</button>
   </div>
 
   <script>
-    let cartCount = 0;
-    let currentSlide = 0;
-    let totalSlides = 0;
-    let startX = 0;
+    const API_BASE = 'https://trinexo-backend.onrender.com';
 
-    function goToSlide(index) {
-      if (!totalSlides) return;
-      currentSlide = (index + totalSlides) % totalSlides;
-      document.getElementById('slides').style.transform = `translateX(-${currentSlide * 100}%)`;
-      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    let storeData = null;
+    let selectedCategory = 'All';
+    let activeProduct = null;
+    let selectedSize = '';
+    let selectedColor = '';
+
+    function mediaUrl(url) {
+      if (!url) return '';
+      if (url.startsWith('http') || url.startsWith('data:')) return url;
+      return API_BASE + url;
     }
 
-    // Touch Swipe Support
-    const wrap = document.getElementById('sliderWrap');
-    wrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
-    wrap.addEventListener('touchend', e => {
-      const diff = startX - e.changedTouches[0].clientX;
-      if (Math.abs(diff) > 40) goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
-    });
-
-    async function loadStore() {
+    async function init() {
       try {
-        const res = await fetch(`${window.BACKEND_URL}/api/store`);
-        const d = await res.json();
-
-        // Apply Theme Colors
-        document.documentElement.style.setProperty('--primary', d.theme.primaryColor);
-        document.documentElement.style.setProperty('--accent', d.theme.accentColor);
-        document.documentElement.style.setProperty('--bg', d.theme.bgColor);
-        document.documentElement.style.setProperty('--text', d.theme.textColor);
-        document.getElementById('offerText').innerText = d.theme.offerBandText;
-
-        // Header
-        const brandBox = document.getElementById('brandBox');
-        brandBox.innerHTML = d.header.logoUrl
-          ? `<img src="${d.header.logoUrl}"><span>${d.header.brandName}</span>`
-          : `<span>${d.header.brandName}</span>`;
-        document.getElementById('searchInput').placeholder = d.header.searchPlaceholder;
-
-        // Slides
-        totalSlides = d.heroSlides.length;
-        document.getElementById('slides').innerHTML = d.heroSlides.map(s => `
-          <div class="slide" style="background-color:${s.bgColor}; ${s.imageUrl ? `background-image:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url('${s.imageUrl}')` : ''}">
-            <div class="slide-badge">${s.badge}</div>
-            <h2>${s.title}</h2>
-            <p>${s.subtitle}</p>
-            <button>${s.btnText}</button>
-          </div>
-        `).join('');
-        document.getElementById('dots').innerHTML = d.heroSlides.map((_, i) => `<div class="dot ${i===0?'active':''}" onclick="goToSlide(${i})"></div>`).join('');
-        setInterval(() => goToSlide(currentSlide + 1), 4000);
-
-        // Categories
-        document.getElementById('cats').innerHTML = d.categories.map(c => `
-          <div class="cat-card"><div class="cat-icon">${c.icon}</div><div>${c.name}</div></div>
-        `).join('');
-
-        // Products
-        document.getElementById('products').innerHTML = d.products.map(p => `
-          <div class="card">
-            <span class="discount">${p.discount}</span>
-            <img src="${p.image}" alt="${p.title}">
-            <div class="card-body">
-              <div class="card-title">${p.title}</div>
-              <div><span class="price">₹${p.price}</span><span class="old-price">₹${p.oldPrice}</span></div>
-              <button class="add-btn" onclick="cartCount++;document.getElementById('cartBadge').innerText=cartCount;">Add to Cart</button>
-            </div>
-          </div>
-        `).join('');
-
-        // Footer & Support
-        document.getElementById('footBrand').innerText = d.header.brandName;
-        document.getElementById('footAbout').innerText = d.footer.about;
-        document.getElementById('footEmail').innerText = d.footer.email;
-        document.getElementById('footCopy').innerText = d.footer.copyright;
-        document.getElementById('waLink').href = `https://wa.me/${d.support.whatsappNumber}`;
-        document.getElementById('waLink').innerText = d.support.whatsappIcon;
-        document.getElementById('aiBtn').innerText = d.support.aiIcon;
+        const res = await fetch(API_BASE + '/api/store');
+        storeData = await res.json();
+        applySettings();
+        renderHero();
+        renderCategories();
+        renderProducts();
       } catch (err) {
-        console.error('Failed to load store:', err);
+        document.getElementById('productGrid').innerHTML =
+          '<p style="color:#ef4444;">Store load nahi ho paya. Thodi der baad refresh karein (Render server wake up ho raha ho sakta hai).</p>';
       }
     }
-    loadStore();
+
+    function applySettings() {
+      const s = storeData.settings || {};
+      const c = s.colors || {};
+      const r = document.documentElement.style;
+      if (c.background) r.setProperty('--bg', c.background);
+      if (c.surface) r.setProperty('--surface', c.surface);
+      if (c.text) r.setProperty('--text', c.text);
+      if (c.primary) r.setProperty('--primary', c.primary);
+      if (c.accent) r.setProperty('--accent', c.accent);
+      if (s.storeNameFont) r.setProperty('--font', s.storeNameFont);
+
+      const nameEl = document.getElementById('storeName');
+      nameEl.textContent = s.storeName || 'TriNexo';
+      if (s.storeNameColor) nameEl.style.color = s.storeNameColor;
+      document.title = s.storeName || 'TriNexo';
+      document.getElementById('footerCopy').textContent = `© 2026 ${s.storeName || 'TriNexo'}. All rights reserved.`;
+
+      if (s.logoUrl) {
+        const logo = document.getElementById('storeLogo');
+        logo.src = mediaUrl(s.logoUrl);
+        logo.style.display = 'block';
+      }
+
+      const sb = document.getElementById('searchBox');
+      sb.style.display = s.searchBarEnabled === false ? 'none' : 'block';
+      document.getElementById('searchInput').placeholder = s.searchBarPlaceholder || 'Search products...';
+
+      if (s.whatsappNumber) {
+        const wa = document.getElementById('waFab');
+        wa.style.display = 'flex';
+        if (s.whatsappIconUrl) wa.innerHTML = `<img src="${mediaUrl(s.whatsappIconUrl)}" alt="WA" />`;
+      }
+      if (s.aiIconUrl) {
+        const ai = document.getElementById('aiFab');
+        ai.style.display = 'flex';
+        ai.innerHTML = `<img src="${mediaUrl(s.aiIconUrl)}" alt="AI" />`;
+      }
+    }
+
+    function renderHero() {
+      const h = storeData.hero || {};
+      if (!h.title && !h.mediaUrl) return;
+      document.getElementById('heroSection').style.display = 'flex';
+      document.getElementById('heroTitle').textContent = h.title || '';
+      document.getElementById('heroSubtitle').textContent = h.subtitle || '';
+      const wrap = document.getElementById('heroMediaWrap');
+      if (h.mediaUrl) {
+        const src = mediaUrl(h.mediaUrl);
+        wrap.innerHTML = h.type === 'video'
+          ? `<video src="${src}" autoplay muted loop playsinline></video>`
+          : `<img src="${src}" alt="Hero" />`;
+      }
+      const cta = document.getElementById('heroCta');
+      if (h.ctaText) {
+        cta.textContent = h.ctaText;
+        cta.href = h.ctaLink || '#products';
+        cta.style.display = 'inline-block';
+      }
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...(storeData.categories || [])];
+      document.getElementById('catsBar').innerHTML = cats.map(c =>
+        `<button class="cat-pill ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
+      ).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const list = (storeData.products || []).filter(p => {
+        if (p.active === false) return false;
+        if (selectedCategory !== 'All' && p.category !== selectedCategory) return false;
+        if (q && !(p.title || '').toLowerCase().includes(q) && !(p.description || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('productGrid');
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:var(--muted);">Koi product nahi mila.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <div class="card" onclick="openProduct('${p.id}')">
+          <div class="card-img">
+            ${p.images && p.images[0] ? `<img src="${mediaUrl(p.images[0])}" alt="${p.title}" />` : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-cat">${p.category || ''}</div>
+            <div class="card-title">${p.title || ''}</div>
+            <div class="price-row">
+              <span class="price">${p.price}</span>
+              ${p.compareAtPrice > p.price ? `<span class="compare-price">${p.compareAtPrice}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProduct(id) {
+      const p = storeData.products.find(x => x.id === id);
+      if (!p) return;
+      activeProduct = p;
+      selectedSize = (p.sizes && p.sizes[0]) || '';
+      selectedColor = (p.colors && p.colors[0]) || '';
+      document.getElementById('mImg').src = p.images && p.images[0] ? mediaUrl(p.images[0]) : '';
+      document.getElementById('mTitle').textContent = p.title || '';
+      document.getElementById('mPrice').textContent = p.price;
+      document.getElementById('mCompare').textContent = p.compareAtPrice > p.price ? p.compareAtPrice : '';
+      document.getElementById('mDesc').textContent = p.description || '';
+
+      const sw = document.getElementById('mSizesWrap');
+      if (p.sizes && p.sizes.length) {
+        sw.style.display = 'block';
+        document.getElementById('mSizes').innerHTML = p.sizes.map(s =>
+          `<span class="chip ${s === selectedSize ? 'selected' : ''}" onclick="pickSize(this, '${s}')">${s}</span>`
+        ).join('');
+      } else { sw.style.display = 'none'; }
+
+      const cw = document.getElementById('mColorsWrap');
+      if (p.colors && p.colors.length) {
+        cw.style.display = 'block';
+        document.getElementById('mColors').innerHTML = p.colors.map(c =>
+          `<span class="chip ${c === selectedColor ? 'selected' : ''}" onclick="pickColor(this, '${c}')">${c}</span>`
+        ).join('');
+      } else { cw.style.display = 'none'; }
+
+      document.getElementById('productModal').style.display = 'flex';
+    }
+
+    function pickSize(el, val) {
+      selectedSize = val;
+      el.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function pickColor(el, val) {
+      selectedColor = val;
+      el.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function openWhatsApp(msg = '') {
+      const num = ((storeData && storeData.settings && storeData.settings.whatsappNumber) || '').replace(/\D/g, '');
+      if (!num) return alert('WhatsApp number abhi Admin Panel mein set nahi hai.');
+      const url = `https://wa.me/${num}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
+      window.open(url, '_blank');
+    }
+
+    function orderOnWhatsApp() {
+      if (!activeProduct) return;
+      let msg = `Hi! Mujhe ye product order karna hai:\n*${activeProduct.title}*\nPrice: ${activeProduct.price}`;
+      if (selectedSize) msg += `\nSize: ${selectedSize}`;
+      if (selectedColor) msg += `\nColor: ${selectedColor}`;
+      openWhatsApp(msg);
+    }
+
+    function openPolicy(title, key) {
+      const text = (storeData && storeData.pages && storeData.pages[key]) || 'Not added yet.';
+      document.getElementById('policyTitle').textContent = title;
+      document.getElementById('policyBody').textContent = text;
+      document.getElementById('policyModal').style.display = 'flex';
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    init();
   </script>
 </body>
 </html>
