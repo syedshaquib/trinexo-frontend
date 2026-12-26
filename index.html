@@ -24,18 +24,44 @@
     header {
       position: sticky; top: 0; z-index: 30;
       background: var(--bg); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       flex-wrap: wrap;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .brand-wrap img { height: 34px; width: auto; border-radius: 6px; object-fit: contain; }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .brand-wrap img { height: 32px; width: auto; border-radius: 6px; object-fit: contain; }
     .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    .search-box { flex: 1; min-width: 180px; max-width: 420px; }
+    .header-right {
+      flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 200px;
+    }
+    .search-box { flex: 1; max-width: 400px; }
     .search-box input {
       width: 100%; padding: 9px 14px; border: 1px solid var(--border);
       border-radius: 99px; background: var(--surface); color: var(--text);
       font-size: 14px; outline: none;
     }
+
+    /* Hamburger Menu */
+    .menu-wrap { position: relative; }
+    .menu-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 18px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      line-height: 1;
+    }
+    .menu-dropdown {
+      position: absolute; top: 44px; right: 0; min-width: 190px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12); display: none; flex-direction: column;
+      overflow: hidden; z-index: 50;
+    }
+    .menu-dropdown.open { display: flex; }
+    .menu-dropdown button {
+      padding: 12px 14px; border: none; background: none; text-align: left;
+      font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-dropdown button:last-child { border-bottom: none; }
+    .menu-dropdown button:hover { background: var(--surface); }
 
     /* Hero */
     .hero {
@@ -53,10 +79,12 @@
     .hero-content p { font-size: 16px; opacity: 0.92; margin-bottom: 20px; }
     .btn {
       display: inline-block; background: var(--primary); color: #fff;
-      padding: 11px 24px; border-radius: 99px; font-weight: 600; font-size: 14px;
-      border: none; cursor: pointer;
+      padding: 11px 20px; border-radius: 99px; font-weight: 600; font-size: 14px;
+      border: none; cursor: pointer; text-align: center;
     }
     .btn-accent { background: var(--accent); }
+    .btn-wa { background: #25d366; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
     /* Categories */
     .cats-bar {
@@ -71,7 +99,7 @@
     .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     /* Products Grid */
-    .container { max-width: 1200px; margin: 0 auto; padding: 16px 16px 80px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px 16px 90px; }
     .grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px;
     }
@@ -93,14 +121,14 @@
     .price { font-size: 16px; font-weight: 800; color: var(--text); }
     .compare-price { font-size: 13px; color: var(--muted); text-decoration: line-through; }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60;
       display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal {
       background: var(--bg); color: var(--text); border-radius: 14px;
-      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
       padding: 20px; position: relative;
     }
     .modal-close {
@@ -108,10 +136,58 @@
       border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px;
       font-size: 18px; cursor: pointer;
     }
-    .modal-img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
+    .modal-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
     .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; margin-bottom: 12px; }
     .chip { padding: 5px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; cursor: pointer; }
     .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .action-row .btn { flex: 1; min-width: 130px; }
+
+    /* Forms */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14px; outline: none;
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+
+    /* Cart Items */
+    .cart-item {
+      display: flex; gap: 10px; align-items: center; padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #e5e7eb; }
+    .cart-item-info { flex: 1; }
+    .cart-item-title { font-size: 14px; font-weight: 700; }
+    .cart-item-meta { font-size: 12px; color: var(--muted); }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-ctrl button {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); cursor: pointer; font-weight: 700;
+    }
+    .cart-total {
+      display: flex; justify-content: space-between; font-size: 16px; font-weight: 800;
+      padding: 12px 0;
+    }
+
+    /* Transparent Floating Carry Bag */
+    .bag-fab {
+      position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+      z-index: 45; width: 54px; height: 54px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(17, 24, 39, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text);
+    }
+    .bag-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: var(--accent); color: #fff; font-size: 11px; font-weight: 800;
+      min-width: 20px; height: 20px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center; padding: 0 5px;
+    }
 
     /* Footer */
     footer {
@@ -121,7 +197,7 @@
     .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
     .footer-links button { background: none; border: none; color: var(--text); font-size: 13px; cursor: pointer; text-decoration: underline; }
 
-    /* Floating Buttons */
+    /* Floating WhatsApp & AI */
     .fab-stack {
       position: fixed; bottom: 20px; right: 16px; z-index: 40;
       display: flex; flex-direction: column; gap: 10px;
@@ -134,6 +210,14 @@
     }
     .fab img { width: 100%; height: 100%; object-fit: cover; }
     .fab-wa { background: #25d366; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; z-index: 90; display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
   </style>
 </head>
 <body>
@@ -143,8 +227,22 @@
       <img id="storeLogo" style="display:none;" alt="Logo" />
       <div class="brand-name" id="storeName">TriNexo</div>
     </div>
-    <div class="search-box" id="searchBox">
-      <input type="text" id="searchInput" placeholder="Search products..." oninput="renderProducts()" />
+
+    <div class="header-right">
+      <div class="search-box" id="searchBox">
+        <input type="text" id="searchInput" placeholder="Search products..." oninput="renderProducts()" />
+      </div>
+
+      <!-- Hamburger Menu (☰) next to Search Bar -->
+      <div class="menu-wrap">
+        <button class="menu-btn" onclick="toggleMenu(event)" aria-label="Menu">☰</button>
+        <div class="menu-dropdown" id="menuDropdown">
+          <button id="menuLoginBtn" onclick="openLoginModal()">👤 Login / Account</button>
+          <button onclick="openCartModal(); closeMenu();">🛍️ My Carry Bag</button>
+          <button onclick="openPolicy('Privacy Policy', 'privacyPolicy'); closeMenu();">Privacy Policy</button>
+          <button onclick="openPolicy('Terms & Conditions', 'terms'); closeMenu();">Terms & Conditions</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -175,6 +273,16 @@
     <div id="footerCopy">© 2026 TriNexo. All rights reserved.</div>
   </footer>
 
+  <!-- Transparent Floating Carry Bag -->
+  <button class="bag-fab" onclick="openCartModal()" title="Open Cart">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <path d="M16 10a4 4 0 0 1-8 0"></path>
+    </svg>
+    <span class="bag-badge" id="bagCount">0</span>
+  </button>
+
   <!-- Product Modal -->
   <div class="modal-backdrop" id="productModal" onclick="if(event.target===this) closeModal('productModal')">
     <div class="modal">
@@ -194,7 +302,86 @@
         <strong style="font-size:13px;">Color:</strong>
         <div class="chip-group" id="mColors"></div>
       </div>
-      <button class="btn" style="width:100%; background:#25d366;" onclick="orderOnWhatsApp()">Order on WhatsApp</button>
+      <div class="action-row">
+        <button class="btn btn-accent" onclick="addToCart()">Add to Bag</button>
+        <button class="btn btn-wa" onclick="orderOnWhatsApp()">Order on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Modal -->
+  <div class="modal-backdrop" id="cartModal" onclick="if(event.target===this) closeModal('cartModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('cartModal')">×</button>
+      <h2 id="cartModalTitle" style="margin-bottom:12px;">Your Carry Bag</h2>
+
+      <!-- Step 1: Cart View -->
+      <div id="cartView">
+        <div id="cartItems"></div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotalAmt">0</span>
+        </div>
+        <button class="btn btn-accent" style="width:100%;" id="proceedCheckoutBtn" onclick="showCheckoutForm()">Proceed to Checkout</button>
+      </div>
+
+      <!-- Step 2: Checkout Form -->
+      <form id="checkoutForm" style="display:none;" onsubmit="submitOrder(event)">
+        <div class="field">
+          <label>Full Name *</label>
+          <input type="text" id="custName" required placeholder="Enter your full name" />
+        </div>
+        <div class="field">
+          <label>Phone Number *</label>
+          <input type="tel" id="custPhone" required placeholder="+974 / +91..." />
+        </div>
+        <div class="field">
+          <label>Delivery Address *</label>
+          <textarea id="custAddress" required placeholder="House / Flat, Street, Area, City, Pincode"></textarea>
+        </div>
+        <div class="field">
+          <label>Payment Method *</label>
+          <select id="payMethod">
+            <option value="COD">Cash on Delivery (COD)</option>
+            <option value="UPI">UPI / Online Payment</option>
+          </select>
+        </div>
+        <div class="cart-total">
+          <span>Order Total</span>
+          <span id="checkoutTotalAmt">0</span>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-outline" onclick="showCartView()">Back</button>
+          <button type="submit" class="btn btn-accent" id="placeOrderBtn">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Login Modal -->
+  <div class="modal-backdrop" id="loginModal" onclick="if(event.target===this) closeModal('loginModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+      <h2 style="margin-bottom:10px;">Customer Account</h2>
+      <div id="loggedOutView">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Sign in to save your details for faster checkout.</p>
+        <form onsubmit="handleCustomerLogin(event)">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="loginName" required placeholder="Your Name" />
+          </div>
+          <div class="field">
+            <label>Phone or Email</label>
+            <input type="text" id="loginContact" required placeholder="Phone or Email" />
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%;">Continue</button>
+        </form>
+      </div>
+      <div id="loggedInView" style="display:none;">
+        <p style="font-size:14px; margin-bottom:14px;">Welcome, <strong id="accountUserName"></strong>!</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;" id="accountUserContact"></p>
+        <button class="btn btn-outline" style="width:100%;" onclick="handleCustomerLogout()">Logout</button>
+      </div>
     </div>
   </div>
 
@@ -213,6 +400,8 @@
     <button class="fab fab-wa" id="waFab" title="Chat on WhatsApp" onclick="openWhatsApp()" style="display:none;">WA</button>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
     const API_BASE = 'https://trinexo-backend.onrender.com';
 
@@ -221,6 +410,8 @@
     let activeProduct = null;
     let selectedSize = '';
     let selectedColor = '';
+    let cart = JSON.parse(localStorage.getItem('trinexo_cart') || '[]');
+    let customer = JSON.parse(localStorage.getItem('trinexo_customer') || 'null');
 
     function mediaUrl(url) {
       if (!url) return '';
@@ -228,7 +419,16 @@
       return API_BASE + url;
     }
 
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
     async function init() {
+      updateBagBadge();
+      updateAccountUI();
       try {
         const res = await fetch(API_BASE + '/api/store');
         storeData = await res.json();
@@ -238,7 +438,7 @@
         renderProducts();
       } catch (err) {
         document.getElementById('productGrid').innerHTML =
-          '<p style="color:#ef4444;">Store load nahi ho paya. Thodi der baad refresh karein (Render server wake up ho raha ho sakta hai).</p>';
+          '<p style="color:#ef4444;">Failed to load store. Please refresh in a moment (the Render server may be waking up).</p>';
       }
     }
 
@@ -316,6 +516,7 @@
     }
 
     function renderProducts() {
+      if (!storeData) return;
       const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
       const list = (storeData.products || []).filter(p => {
         if (p.active === false) return false;
@@ -325,7 +526,7 @@
       });
       const grid = document.getElementById('productGrid');
       if (!list.length) {
-        grid.innerHTML = '<p style="color:var(--muted);">Koi product nahi mila.</p>';
+        grid.innerHTML = '<p style="color:var(--muted);">No products found.</p>';
         return;
       }
       grid.innerHTML = list.map(p => `
@@ -388,16 +589,209 @@
       el.classList.add('selected');
     }
 
+    /* Cart Logic */
+    function saveCart() {
+      localStorage.setItem('trinexo_cart', JSON.stringify(cart));
+      updateBagBadge();
+    }
+
+    function updateBagBadge() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('bagCount').textContent = totalQty;
+    }
+
+    function addToCart() {
+      if (!activeProduct) return;
+      const key = `${activeProduct.id}__${selectedSize}__${selectedColor}`;
+      const existing = cart.find(x => x.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          id: activeProduct.id,
+          title: activeProduct.title,
+          price: Number(activeProduct.price) || 0,
+          image: activeProduct.images && activeProduct.images[0] ? mediaUrl(activeProduct.images[0]) : '',
+          size: selectedSize,
+          color: selectedColor,
+          qty: 1
+        });
+      }
+      saveCart();
+      closeModal('productModal');
+      showToast('Added to Carry Bag');
+    }
+
+    function changeQty(key, delta) {
+      const item = cart.find(x => x.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(x => x.key !== key);
+      saveCart();
+      renderCart();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, x) => sum + (x.price * x.qty), 0);
+    }
+
+    function openCartModal() {
+      showCartView();
+      renderCart();
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById('cartItems');
+      const total = getCartTotal();
+      document.getElementById('cartTotalAmt').textContent = total.toFixed(2);
+      document.getElementById('checkoutTotalAmt').textContent = total.toFixed(2);
+
+      if (!cart.length) {
+        wrap.innerHTML = '<p style="color:var(--muted); font-size:14px; padding:16px 0;">Your Carry Bag is empty.</p>';
+        document.getElementById('proceedCheckoutBtn').disabled = true;
+        document.getElementById('proceedCheckoutBtn').style.opacity = '0.5';
+        return;
+      }
+      document.getElementById('proceedCheckoutBtn').disabled = false;
+      document.getElementById('proceedCheckoutBtn').style.opacity = '1';
+
+      wrap.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <img src="${item.image}" alt="" />
+          <div class="cart-item-info">
+            <div class="cart-item-title">${item.title}</div>
+            <div class="cart-item-meta">${[item.size, item.color].filter(Boolean).join(' • ')} | ${item.price}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button onclick="changeQty('${item.key}', -1)">-</button>
+            <span>${item.qty}</span>
+            <button onclick="changeQty('${item.key}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showCheckoutForm() {
+      if (!cart.length) return;
+      document.getElementById('cartModalTitle').textContent = 'Checkout Details';
+      document.getElementById('cartView').style.display = 'none';
+      document.getElementById('checkoutForm').style.display = 'block';
+      if (customer) {
+        document.getElementById('custName').value = customer.name || '';
+        if (!document.getElementById('custPhone').value) document.getElementById('custPhone').value = customer.contact || '';
+      }
+    }
+
+    function showCartView() {
+      document.getElementById('cartModalTitle').textContent = 'Your Carry Bag';
+      document.getElementById('checkoutForm').style.display = 'none';
+      document.getElementById('cartView').style.display = 'block';
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('placeOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Placing Order...';
+
+      const payload = {
+        customer: {
+          name: document.getElementById('custName').value.trim(),
+          phone: document.getElementById('custPhone').value.trim(),
+          address: document.getElementById('custAddress').value.trim()
+        },
+        paymentMethod: document.getElementById('payMethod').value,
+        items: cart,
+        total: getCartTotal(),
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        const res = await fetch(API_BASE + '/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Backend order route not ready');
+        cart = [];
+        saveCart();
+        closeModal('cartModal');
+        showToast('Order placed successfully!');
+      } catch (err) {
+        const itemsText = payload.items.map(i => `- ${i.title} x${i.qty} (${i.price})`).join('\n');
+        const msg = `New Order (${payload.paymentMethod}):\nName: ${payload.customer.name}\nPhone: ${payload.customer.phone}\nAddress: ${payload.customer.address}\n\nItems:\n${itemsText}\n\nTotal: ${payload.total}`;
+        openWhatsApp(msg);
+        showToast('Order details sent via WhatsApp');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Place Order';
+      }
+    }
+
+    /* Hamburger Menu & Login */
+    function toggleMenu(e) {
+      e.stopPropagation();
+      document.getElementById('menuDropdown').classList.toggle('open');
+    }
+    function closeMenu() {
+      document.getElementById('menuDropdown').classList.remove('open');
+    }
+    document.addEventListener('click', closeMenu);
+
+    function openLoginModal() {
+      closeMenu();
+      updateAccountUI();
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    function updateAccountUI() {
+      const menuBtn = document.getElementById('menuLoginBtn');
+      if (customer) {
+        menuBtn.textContent = `👤 ${customer.name}`;
+        document.getElementById('loggedOutView').style.display = 'none';
+        document.getElementById('loggedInView').style.display = 'block';
+        document.getElementById('accountUserName').textContent = customer.name;
+        document.getElementById('accountUserContact').textContent = customer.contact;
+      } else {
+        menuBtn.textContent = '👤 Login / Account';
+        document.getElementById('loggedOutView').style.display = 'block';
+        document.getElementById('loggedInView').style.display = 'none';
+      }
+    }
+
+    function handleCustomerLogin(e) {
+      e.preventDefault();
+      customer = {
+        name: document.getElementById('loginName').value.trim(),
+        contact: document.getElementById('loginContact').value.trim()
+      };
+      localStorage.setItem('trinexo_customer', JSON.stringify(customer));
+      updateAccountUI();
+      closeModal('loginModal');
+      showToast(`Welcome, ${customer.name}!`);
+    }
+
+    function handleCustomerLogout() {
+      customer = null;
+      localStorage.removeItem('trinexo_customer');
+      updateAccountUI();
+      closeModal('loginModal');
+      showToast('Logged out');
+    }
+
+    /* WhatsApp & Policy */
     function openWhatsApp(msg = '') {
       const num = ((storeData && storeData.settings && storeData.settings.whatsappNumber) || '').replace(/\D/g, '');
-      if (!num) return alert('WhatsApp number abhi Admin Panel mein set nahi hai.');
+      if (!num) return alert('WhatsApp number is not set in the Admin Panel yet.');
       const url = `https://wa.me/${num}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
       window.open(url, '_blank');
     }
 
     function orderOnWhatsApp() {
       if (!activeProduct) return;
-      let msg = `Hi! Mujhe ye product order karna hai:\n*${activeProduct.title}*\nPrice: ${activeProduct.price}`;
+      let msg = `Hi! I would like to order this product:\n*${activeProduct.title}*\nPrice: ${activeProduct.price}`;
       if (selectedSize) msg += `\nSize: ${selectedSize}`;
       if (selectedColor) msg += `\nColor: ${selectedColor}`;
       openWhatsApp(msg);
