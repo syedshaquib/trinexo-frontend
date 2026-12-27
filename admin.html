@@ -310,7 +310,7 @@
           </div>
           <div class="field">
             <label>Payment Note / Instructions (Shown at checkout)</label>
-            <textarea id="payNote" style="min-height:80px;" placeholder="After completing UPI payment, please share the screenshot on WhatsApp for quick confirmation."></textarea>
+            <textarea id="payNote" style="min-height:80px;" placeholder="After completing UPI payment, please enter your 12-digit UTR number."></textarea>
           </div>
           <div class="field">
             <div class="checkbox-row">
@@ -654,8 +654,10 @@
               </div>
               <div class="order-meta">
                 <div><strong>Customer:</strong> ${cust.name || 'N/A'} | <strong>Phone:</strong> ${cust.phone || 'N/A'}</div>
+                <div><strong>Email:</strong> ${cust.email || 'N/A'}</div>
                 <div><strong>Address:</strong> ${cust.address || 'N/A'}</div>
                 <div><strong>Payment:</strong> ${o.paymentMethod || 'COD'} | <strong>Total:</strong> ₹${o.total ?? 0}</div>
+                ${o.utrNumber ? `<div style="color:#38bdf8;"><strong>UTR / Transaction ID:</strong> ${o.utrNumber}</div>` : ''}
               </div>
               <div class="order-items">${itemsHtml || 'No items listed'}</div>
               <div class="order-actions">
