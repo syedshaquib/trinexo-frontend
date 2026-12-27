@@ -669,6 +669,7 @@
                   <option value="Cancelled" ${status==='Cancelled'?'selected':''}>Cancelled</option>
                 </select>
                 <button class="btn btn-sm" onclick="updateOrderStatus('${o.id}')">Update Status</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Delete</button>
               </div>
             </div>
           `;
@@ -689,6 +690,17 @@
         await loadOrders();
       } catch (err) {
         showToast('Update failed: ' + err.message, true);
+      }
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm('Are you sure you want to permanently delete this order?')) return;
+      try {
+        await apiFetch(`/api/admin/orders/${id}`, { method: 'DELETE' });
+        showToast('Order deleted!');
+        await loadOrders();
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, true);
       }
     }
 
