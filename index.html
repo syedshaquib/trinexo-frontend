@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TriNexo — Store</title>
+  <title>TriNexo — Online Shopping Store in India</title>
+  <meta name="description" content="Shop the latest electronics, clothing, accessories, and home essentials at TriNexo. Free delivery all over India, Cash on Delivery (COD), and easy UPI payments." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://trinexo.in/" />
+  <meta property="og:title" content="TriNexo — Online Shopping Store" />
+  <meta property="og:description" content="Free delivery all over India, Cash on Delivery (COD) available, and easy UPI payments at TriNexo." />
+  <meta property="og:url" content="https://trinexo.in/" />
+  <meta property="og:type" content="website" />
   <style>
     :root {
       --bg: #ffffff;
@@ -659,7 +666,7 @@
       const nameEl = document.getElementById('storeName');
       nameEl.textContent = s.storeName || 'TriNexo';
       if (s.storeNameColor) nameEl.style.color = s.storeNameColor;
-      document.title = s.storeName || 'TriNexo';
+      document.title = s.storeName ? `${s.storeName} — Online Shopping Store in India` : 'TriNexo — Online Shopping Store in India';
       document.getElementById('footerCopy').textContent = `© 2026 ${s.storeName || 'TriNexo'}. All rights reserved.`;
 
       if (s.logoUrl) {
@@ -711,7 +718,7 @@
       }
     }
 
-    /* Hero Multi-Banner Slider (supports both new slides[] array and legacy single hero object) */
+    /* Hero Multi-Banner Slider */
     function renderHero() {
       const h = storeData.hero || {};
       if (Array.isArray(h.slides) && h.slides.length) {
@@ -873,7 +880,6 @@
         ).join('');
       } else { cw.style.display = 'none'; }
 
-      // Related / More Products below
       const others = (storeData.products || []).filter(x => x.active !== false && x.id !== p.id);
       const relSec = document.getElementById('pdpRelatedSection');
       if (others.length) {
