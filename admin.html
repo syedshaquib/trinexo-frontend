@@ -901,7 +901,7 @@
     async function toggleProductStatus(id) {
       const p = (storeData.products || []).find(item => String(item.id) === String(id));
       if (!p) return;
-      const newActive = p.active === false; // If currently false (draft), make true (active), else false
+      const newActive = p.active === false;
       const payload = {
         ...p,
         active: newActive
