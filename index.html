@@ -800,6 +800,11 @@
       if (document.getElementById('productDetailPage').style.display === 'block') {
         showHomePage();
       }
+      const q = (document.getElementById('searchInput').value || '').trim();
+      const hero = document.getElementById('heroSection');
+      if (hero) {
+        hero.style.display = q ? 'none' : (heroSlides.length ? 'flex' : 'none');
+      }
       renderProducts();
     }
 
@@ -844,6 +849,11 @@
       activeProduct = null;
       document.getElementById('productDetailPage').style.display = 'none';
       document.getElementById('homeView').style.display = 'block';
+      const q = (document.getElementById('searchInput').value || '').trim();
+      const hero = document.getElementById('heroSection');
+      if (hero) {
+        hero.style.display = q ? 'none' : (heroSlides.length ? 'flex' : 'none');
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
