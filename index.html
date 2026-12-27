@@ -42,7 +42,7 @@
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       flex-wrap: nowrap;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; cursor: pointer; }
     .brand-wrap img { height: 32px; width: auto; border-radius: 6px; object-fit: contain; }
     .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
     .header-right {
@@ -108,7 +108,8 @@
       border: none; cursor: pointer; text-align: center;
     }
     .btn-accent { background: var(--accent); }
-    .btn-wa { background: #25d366; }
+    .btn-wa { background: #25d366; color: #fff; }
+    .btn-buy { background: #f97316; color: #fff; }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
     .cats-bar {
@@ -133,14 +134,83 @@
       cursor: pointer; transition: transform 0.15s ease;
     }
     .card:hover { transform: translateY(-2px); }
-    .card-img { width: 100%; aspect-ratio: 1 / 1; background: #e5e7eb; overflow: hidden; }
-    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-img {
+      width: 100%; aspect-ratio: 1 / 1; background: #ffffff;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      padding: 6px; border-bottom: 1px solid var(--border);
+    }
+    .card-img img { width: 100%; height: 100%; object-fit: contain; }
     .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
     .card-cat { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-    .card-title { font-size: 15px; font-weight: 700; }
+    .card-title { font-size: 14px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .price-row { display: flex; align-items: center; gap: 8px; margin-top: auto; }
     .price { font-size: 16px; font-weight: 800; color: var(--text); }
     .compare-price { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+
+    /* Full-Page Product Detail View */
+    .pdp-page {
+      display: none; max-width: 1200px; margin: 0 auto; padding: 16px 16px 90px;
+    }
+    .pdp-back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600;
+      cursor: pointer; margin-bottom: 16px;
+    }
+    .pdp-layout {
+      display: grid; grid-template-columns: 1fr; gap: 24px;
+    }
+    @media (min-width: 768px) {
+      .pdp-layout { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    .pdp-gallery {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+    }
+    .pdp-main-img-wrap {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 440px;
+      background: #ffffff; border-radius: 10px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pdp-main-img-wrap img {
+      width: 100%; height: 100%; object-fit: contain;
+    }
+    .gallery-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.92);
+      color: var(--text); font-size: 18px; font-weight: 700;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .gallery-nav.prev { left: 8px; }
+    .gallery-nav.next { right: 8px; }
+    .pdp-thumbs {
+      display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .pdp-thumb {
+      width: 64px; height: 64px; border-radius: 8px; border: 2px solid var(--border);
+      background: #fff; padding: 3px; cursor: pointer; flex-shrink: 0;
+      object-fit: contain;
+    }
+    .pdp-thumb.active { border-color: var(--accent); }
+
+    .pdp-info { display: flex; flex-direction: column; gap: 10px; }
+    .pdp-cat { font-size: 12px; text-transform: uppercase; color: var(--accent); font-weight: 700; letter-spacing: 0.4px; }
+    .pdp-title { font-size: clamp(20px, 3vw, 26px); font-weight: 800; line-height: 1.3; }
+    .pdp-price-row { display: flex; align-items: baseline; gap: 10px; }
+    .pdp-price { font-size: 26px; font-weight: 800; color: var(--text); }
+    .pdp-compare { font-size: 16px; color: var(--muted); text-decoration: line-through; }
+    .pdp-desc-box {
+      margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .pdp-desc-box h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .pdp-desc { font-size: 14px; color: var(--muted); line-height: 1.6; white-space: pre-wrap; }
+
+    .pdp-related {
+      margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border);
+    }
+    .pdp-related h2 { font-size: 20px; font-weight: 800; margin-bottom: 16px; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60;
@@ -156,9 +226,8 @@
       border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px;
       font-size: 18px; cursor: pointer;
     }
-    .modal-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
     .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; margin-bottom: 12px; }
-    .chip { padding: 5px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .chip { padding: 6px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; cursor: pointer; background: var(--surface); }
     .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
     .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .action-row .btn { flex: 1; min-width: 130px; }
@@ -175,7 +244,7 @@
       display: flex; gap: 10px; align-items: center; padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
-    .cart-item img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #e5e7eb; }
+    .cart-item img { width: 56px; height: 56px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid var(--border); }
     .cart-item-info { flex: 1; }
     .cart-item-title { font-size: 14px; font-weight: 700; }
     .cart-item-meta { font-size: 12px; color: var(--muted); }
@@ -245,14 +314,14 @@
   </div>
 
   <header>
-    <div class="brand-wrap">
+    <div class="brand-wrap" onclick="showHomePage()">
       <img id="storeLogo" style="display:none;" alt="Logo" />
       <div class="brand-name" id="storeName">TriNexo</div>
     </div>
 
     <div class="header-right">
       <div class="search-box" id="searchBox">
-        <input type="text" id="searchInput" placeholder="Search products..." oninput="renderProducts()" />
+        <input type="text" id="searchInput" placeholder="Search products..." oninput="handleSearch()" />
       </div>
 
       <button class="bag-header-btn" onclick="openCartModal()" title="Open Cart" aria-label="Cart">
@@ -277,22 +346,79 @@
     </div>
   </header>
 
-  <section class="hero" id="heroSection" style="display:none;">
-    <div id="heroMediaWrap"></div>
-    <div class="hero-content">
-      <h1 id="heroTitle"></h1>
-      <p id="heroSubtitle"></p>
-      <a id="heroCta" class="btn btn-accent" href="#products" style="display:none;"></a>
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <section class="hero" id="heroSection" style="display:none;">
+      <div id="heroMediaWrap"></div>
+      <div class="hero-content">
+        <h1 id="heroTitle"></h1>
+        <p id="heroSubtitle"></p>
+        <a id="heroCta" class="btn btn-accent" href="#products" style="display:none;"></a>
+      </div>
+    </section>
+
+    <div class="cats-bar" id="catsBar"></div>
+
+    <main class="container" id="products">
+      <div class="grid" id="productGrid">
+        <p style="color:var(--muted);">Loading store...</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- FULL-PAGE PRODUCT DETAIL VIEW -->
+  <section class="pdp-page" id="productDetailPage">
+    <button class="pdp-back-btn" onclick="showHomePage()">← Back to Store</button>
+
+    <div class="pdp-layout">
+      <!-- Image Gallery -->
+      <div class="pdp-gallery">
+        <div class="pdp-main-img-wrap">
+          <button class="gallery-nav prev" id="galleryPrevBtn" onclick="slideProductImage(-1)">‹</button>
+          <img id="pdpMainImg" alt="Product" />
+          <button class="gallery-nav next" id="galleryNextBtn" onclick="slideProductImage(1)">›</button>
+        </div>
+        <div class="pdp-thumbs" id="pdpThumbs"></div>
+      </div>
+
+      <!-- Product Details -->
+      <div class="pdp-info">
+        <div class="pdp-cat" id="pdpCat"></div>
+        <h1 class="pdp-title" id="pdpTitle"></h1>
+        <div class="pdp-price-row">
+          <span class="pdp-price" id="pdpPrice"></span>
+          <span class="pdp-compare" id="pdpCompare"></span>
+        </div>
+
+        <div id="pdpSizesWrap" style="display:none; margin-top:6px;">
+          <strong style="font-size:13px;">Size:</strong>
+          <div class="chip-group" id="pdpSizes"></div>
+        </div>
+
+        <div id="pdpColorsWrap" style="display:none; margin-top:4px;">
+          <strong style="font-size:13px;">Color:</strong>
+          <div class="chip-group" id="pdpColors"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-accent" onclick="addToCart()">Add to Bag</button>
+          <button class="btn btn-buy" onclick="buyNow()">Buy Now</button>
+        </div>
+        <button class="btn btn-wa" style="width:100%;" onclick="orderOnWhatsApp()">Order on WhatsApp</button>
+
+        <div class="pdp-desc-box">
+          <h3>Product Description</h3>
+          <p class="pdp-desc" id="pdpDesc"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- More / Related Products Below -->
+    <div class="pdp-related" id="pdpRelatedSection" style="display:none;">
+      <h2>More Products You May Like</h2>
+      <div class="grid" id="relatedGrid"></div>
     </div>
   </section>
-
-  <div class="cats-bar" id="catsBar"></div>
-
-  <main class="container" id="products">
-    <div class="grid" id="productGrid">
-      <p style="color:var(--muted);">Loading store...</p>
-    </div>
-  </main>
 
   <footer>
     <div class="footer-links">
@@ -304,32 +430,6 @@
     <div id="footerCopy">© 2026 TriNexo. All rights reserved.</div>
   </footer>
 
-  <!-- Product Modal -->
-  <div class="modal-backdrop" id="productModal" onclick="if(event.target===this) closeModal('productModal')">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('productModal')">×</button>
-      <img id="mImg" class="modal-img" alt="" />
-      <h2 id="mTitle" style="margin-bottom:6px;"></h2>
-      <div class="price-row" style="margin-bottom:10px;">
-        <span class="price" id="mPrice"></span>
-        <span class="compare-price" id="mCompare"></span>
-      </div>
-      <p id="mDesc" style="font-size:14px; color:var(--muted); margin-bottom:14px; line-height:1.5;"></p>
-      <div id="mSizesWrap" style="display:none;">
-        <strong style="font-size:13px;">Size:</strong>
-        <div class="chip-group" id="mSizes"></div>
-      </div>
-      <div id="mColorsWrap" style="display:none;">
-        <strong style="font-size:13px;">Color:</strong>
-        <div class="chip-group" id="mColors"></div>
-      </div>
-      <div class="action-row">
-        <button class="btn btn-accent" onclick="addToCart()">Add to Bag</button>
-        <button class="btn btn-wa" onclick="orderOnWhatsApp()">Order on WhatsApp</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Cart & Checkout Modal -->
   <div class="modal-backdrop" id="cartModal" onclick="if(event.target===this) closeModal('cartModal')">
     <div class="modal">
@@ -340,7 +440,7 @@
         <div id="cartItems"></div>
         <div class="cart-total">
           <span>Total</span>
-          <span id="cartTotalAmt">0</span>
+          <span id="cartTotalAmt">₹0.00</span>
         </div>
         <button class="btn btn-accent" style="width:100%;" id="proceedCheckoutBtn" onclick="showCheckoutForm()">Proceed to Checkout</button>
       </div>
@@ -352,7 +452,7 @@
         </div>
         <div class="field">
           <label>Phone Number *</label>
-          <input type="tel" id="custPhone" required placeholder="+974 / +91..." />
+          <input type="tel" id="custPhone" required placeholder="+91..." />
         </div>
         <div class="field">
           <label>Email (Optional — for Order Confirmation Email)</label>
@@ -372,7 +472,7 @@
         <div id="upiInfoBox" style="display:none; font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
         <div class="cart-total">
           <span>Order Total</span>
-          <span id="checkoutTotalAmt">0</span>
+          <span id="checkoutTotalAmt">₹0.00</span>
         </div>
         <div class="action-row">
           <button type="button" class="btn btn-outline" onclick="showCartView()">Back</button>
@@ -460,6 +560,8 @@
     let storeData = null;
     let selectedCategory = 'All';
     let activeProduct = null;
+    let activeImages = [];
+    let activeImageIdx = 0;
     let selectedSize = '';
     let selectedColor = '';
     let authMode = 'login';
@@ -470,6 +572,12 @@
       if (!url) return '';
       if (url.startsWith('http') || url.startsWith('data:')) return url;
       return API_BASE + url;
+    }
+
+    function formatPrice(val) {
+      const n = Number(val);
+      if (isNaN(n)) return '₹' + val;
+      return '₹' + n.toLocaleString('en-IN');
     }
 
     function showToast(msg) {
@@ -592,8 +700,35 @@
 
     function selectCategory(cat) {
       selectedCategory = cat;
+      showHomePage();
       renderCategories();
       renderProducts();
+    }
+
+    function handleSearch() {
+      if (document.getElementById('productDetailPage').style.display === 'block') {
+        showHomePage();
+      }
+      renderProducts();
+    }
+
+    function buildProductCardHtml(p) {
+      const cmp = p.compareAtPrice || p.comparePrice || 0;
+      return `
+        <div class="card" onclick="openProduct('${p.id}')">
+          <div class="card-img">
+            ${p.images && p.images[0] ? `<img src="${mediaUrl(p.images[0])}" alt="${p.title || ''}" />` : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-cat">${p.category || ''}</div>
+            <div class="card-title">${p.title || ''}</div>
+            <div class="price-row">
+              <span class="price">${formatPrice(p.price)}</span>
+              ${cmp > p.price ? `<span class="compare-price">${formatPrice(cmp)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderProducts() {
@@ -610,53 +745,101 @@
         grid.innerHTML = '<p style="color:var(--muted);">No products found.</p>';
         return;
       }
-      grid.innerHTML = list.map(p => `
-        <div class="card" onclick="openProduct('${p.id}')">
-          <div class="card-img">
-            ${p.images && p.images[0] ? `<img src="${mediaUrl(p.images[0])}" alt="${p.title}" />` : ''}
-          </div>
-          <div class="card-body">
-            <div class="card-cat">${p.category || ''}</div>
-            <div class="card-title">${p.title || ''}</div>
-            <div class="price-row">
-              <span class="price">${p.price}</span>
-              ${(p.compareAtPrice || p.comparePrice) > p.price ? `<span class="compare-price">${p.compareAtPrice || p.comparePrice}</span>` : ''}
-            </div>
-          </div>
-        </div>
-      `).join('');
+      grid.innerHTML = list.map(buildProductCardHtml).join('');
+    }
+
+    /* Full-Page Product Detail View */
+    function showHomePage() {
+      activeProduct = null;
+      document.getElementById('productDetailPage').style.display = 'none';
+      document.getElementById('homeView').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openProduct(id) {
-      const p = storeData.products.find(x => x.id === id);
+      const p = (storeData.products || []).find(x => x.id === id);
       if (!p) return;
       activeProduct = p;
       selectedSize = (p.sizes && p.sizes[0]) || '';
       selectedColor = (p.colors && p.colors[0]) || '';
-      document.getElementById('mImg').src = p.images && p.images[0] ? mediaUrl(p.images[0]) : '';
-      document.getElementById('mTitle').textContent = p.title || '';
-      document.getElementById('mPrice').textContent = p.price;
-      const cmp = p.compareAtPrice || p.comparePrice || 0;
-      document.getElementById('mCompare').textContent = cmp > p.price ? cmp : '';
-      document.getElementById('mDesc').textContent = p.description || '';
 
-      const sw = document.getElementById('mSizesWrap');
+      activeImages = (Array.isArray(p.images) ? p.images : []).filter(Boolean).map(mediaUrl);
+      activeImageIdx = 0;
+      renderProductGallery();
+
+      document.getElementById('pdpCat').textContent = p.category || '';
+      document.getElementById('pdpTitle').textContent = p.title || '';
+      document.getElementById('pdpPrice').textContent = formatPrice(p.price);
+      const cmp = p.compareAtPrice || p.comparePrice || 0;
+      document.getElementById('pdpCompare').textContent = cmp > p.price ? formatPrice(cmp) : '';
+      document.getElementById('pdpDesc').textContent = p.description || 'No description provided.';
+
+      const sw = document.getElementById('pdpSizesWrap');
       if (p.sizes && p.sizes.length) {
         sw.style.display = 'block';
-        document.getElementById('mSizes').innerHTML = p.sizes.map(s =>
-          `<span class="chip ${s === selectedSize ? 'selected' : ''}" onclick="pickSize(this, '${s}')">${s}</span>`
+        document.getElementById('pdpSizes').innerHTML = p.sizes.map(s =>
+          `<span class="chip ${s === selectedSize ? 'selected' : ''}" onclick="pickSize(this, '${s.replace(/'/g, "\\'")}')">${s}</span>`
         ).join('');
       } else { sw.style.display = 'none'; }
 
-      const cw = document.getElementById('mColorsWrap');
+      const cw = document.getElementById('pdpColorsWrap');
       if (p.colors && p.colors.length) {
         cw.style.display = 'block';
-        document.getElementById('mColors').innerHTML = p.colors.map(c =>
-          `<span class="chip ${c === selectedColor ? 'selected' : ''}" onclick="pickColor(this, '${c}')">${c}</span>`
+        document.getElementById('pdpColors').innerHTML = p.colors.map(c =>
+          `<span class="chip ${c === selectedColor ? 'selected' : ''}" onclick="pickColor(this, '${c.replace(/'/g, "\\'")}')">${c}</span>`
         ).join('');
       } else { cw.style.display = 'none'; }
 
-      document.getElementById('productModal').style.display = 'flex';
+      // Related / More Products below
+      const others = (storeData.products || []).filter(x => x.active !== false && x.id !== p.id);
+      const relSec = document.getElementById('pdpRelatedSection');
+      if (others.length) {
+        relSec.style.display = 'block';
+        document.getElementById('relatedGrid').innerHTML = others.map(buildProductCardHtml).join('');
+      } else {
+        relSec.style.display = 'none';
+      }
+
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('productDetailPage').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProductGallery() {
+      const mainImg = document.getElementById('pdpMainImg');
+      const prevBtn = document.getElementById('galleryPrevBtn');
+      const nextBtn = document.getElementById('galleryNextBtn');
+      const thumbsWrap = document.getElementById('pdpThumbs');
+
+      if (!activeImages.length) {
+        mainImg.src = '';
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        thumbsWrap.innerHTML = '';
+        return;
+      }
+
+      mainImg.src = activeImages[activeImageIdx];
+      const showNav = activeImages.length > 1;
+      prevBtn.style.display = showNav ? 'flex' : 'none';
+      nextBtn.style.display = showNav ? 'flex' : 'none';
+
+      thumbsWrap.innerHTML = showNav
+        ? activeImages.map((src, i) =>
+            `<img src="${src}" class="pdp-thumb ${i === activeImageIdx ? 'active' : ''}" onclick="selectProductImage(${i})" alt="Thumbnail ${i + 1}" />`
+          ).join('')
+        : '';
+    }
+
+    function selectProductImage(idx) {
+      activeImageIdx = idx;
+      renderProductGallery();
+    }
+
+    function slideProductImage(delta) {
+      if (!activeImages.length) return;
+      activeImageIdx = (activeImageIdx + delta + activeImages.length) % activeImages.length;
+      renderProductGallery();
     }
 
     function pickSize(el, val) {
@@ -679,7 +862,7 @@
     function updateBagBadge() {
       document.getElementById('bagCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
     }
-    function addToCart() {
+    function addToCart(openCheckout = false) {
       if (!activeProduct) return;
       const key = `${activeProduct.id}__${selectedSize}__${selectedColor}`;
       const existing = cart.find(x => x.key === key);
@@ -697,8 +880,15 @@
         });
       }
       saveCart();
-      closeModal('productModal');
-      showToast('Added to Carry Bag');
+      if (openCheckout) {
+        openCartModal();
+        showCheckoutForm();
+      } else {
+        showToast('Added to Carry Bag');
+      }
+    }
+    function buyNow() {
+      addToCart(true);
     }
     function changeQty(key, delta) {
       const item = cart.find(x => x.key === key);
@@ -719,8 +909,8 @@
     function renderCart() {
       const wrap = document.getElementById('cartItems');
       const total = getCartTotal();
-      document.getElementById('cartTotalAmt').textContent = total.toFixed(2);
-      document.getElementById('checkoutTotalAmt').textContent = total.toFixed(2);
+      document.getElementById('cartTotalAmt').textContent = '₹' + total.toFixed(2);
+      document.getElementById('checkoutTotalAmt').textContent = '₹' + total.toFixed(2);
       if (!cart.length) {
         wrap.innerHTML = '<p style="color:var(--muted); font-size:14px; padding:16px 0;">Your Carry Bag is empty.</p>';
         document.getElementById('proceedCheckoutBtn').disabled = true;
@@ -734,7 +924,7 @@
           <img src="${item.image}" alt="" />
           <div class="cart-item-info">
             <div class="cart-item-title">${item.title}</div>
-            <div class="cart-item-meta">${[item.size, item.color].filter(Boolean).join(' • ')} | ${item.price}</div>
+            <div class="cart-item-meta">${[item.size, item.color].filter(Boolean).join(' • ')} | ${formatPrice(item.price)}</div>
           </div>
           <div class="qty-ctrl">
             <button onclick="changeQty('${item.key}', -1)">-</button>
@@ -797,8 +987,8 @@
         closeModal('cartModal');
         showToast('Order placed successfully!');
       } catch (err) {
-        const itemsText = payload.items.map(i => `- ${i.title} x${i.qty} (${i.price})`).join('\n');
-        const msg = `New Order (${payload.paymentMethod}):\nName: ${payload.customer.name}\nPhone: ${payload.customer.phone}\nAddress: ${payload.customer.address}\n\nItems:\n${itemsText}\n\nTotal: ${payload.total}`;
+        const itemsText = payload.items.map(i => `- ${i.title} x${i.qty} (₹${i.price})`).join('\n');
+        const msg = `New Order (${payload.paymentMethod}):\nName: ${payload.customer.name}\nPhone: ${payload.customer.phone}\nAddress: ${payload.customer.address}\n\nItems:\n${itemsText}\n\nTotal: ₹${payload.total}`;
         openWhatsApp(msg);
         showToast('Order details sent via WhatsApp');
       } finally {
@@ -894,7 +1084,7 @@
               <span>Order #${o.id}</span>
               <span>${o.status || 'Pending'}</span>
             </div>
-            <div style="color:var(--muted);">Total: ${o.total} | ${o.paymentMethod || 'COD'}</div>
+            <div style="color:var(--muted);">Total: ${formatPrice(o.total)} | ${o.paymentMethod || 'COD'}</div>
           </div>
         `).join('');
       } catch (err) {
@@ -956,7 +1146,7 @@
     }
     function orderOnWhatsApp() {
       if (!activeProduct) return;
-      let msg = `Hi! I would like to order this product:\n*${activeProduct.title}*\nPrice: ${activeProduct.price}`;
+      let msg = `Hi! I would like to order this product:\n*${activeProduct.title}*\nPrice: ${formatPrice(activeProduct.price)}`;
       if (selectedSize) msg += `\nSize: ${selectedSize}`;
       if (selectedColor) msg += `\nColor: ${selectedColor}`;
       openWhatsApp(msg);
