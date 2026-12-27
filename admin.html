@@ -417,6 +417,15 @@
           </div>
 
           <div class="field">
+            <label>Top Announcement Bar Text (separate items with | )</label>
+            <input type="text" id="sAnnounceText" placeholder="🚚 Free Delivery All Over India | 💵 Cash on Delivery (COD) Available | ⚡ Fast & Safe Shipping | 🔒 Easy UPI Payments" />
+            <div class="checkbox-row">
+              <input type="checkbox" id="sAnnounceEnabled" checked />
+              <span>Enable Top Announcement Bar</span>
+            </div>
+          </div>
+
+          <div class="field">
             <label>Search Bar Placeholder</label>
             <input type="text" id="sSearchPlaceholder" />
             <div class="checkbox-row">
@@ -695,6 +704,8 @@
       document.getElementById('sNameColor').value = s.storeNameColor || '#111827';
       document.getElementById('sFont').value = s.storeNameFont || 'Inter, sans-serif';
       document.getElementById('sWaNum').value = s.whatsappNumber || '';
+      document.getElementById('sAnnounceText').value = s.announcementText || '🚚 Free Delivery All Over India | 💵 Cash on Delivery (COD) Available | ⚡ Fast & Safe Shipping | 🔒 Easy UPI Payments';
+      document.getElementById('sAnnounceEnabled').checked = s.announcementEnabled !== false;
       document.getElementById('sSearchPlaceholder').value = s.searchBarPlaceholder || '';
       document.getElementById('sSearchEnabled').checked = s.searchBarEnabled !== false;
       document.getElementById('sLogoUrl').value = s.logoUrl || '';
@@ -1006,6 +1017,8 @@
         storeNameColor: document.getElementById('sNameColor').value,
         storeNameFont: document.getElementById('sFont').value.trim(),
         whatsappNumber: document.getElementById('sWaNum').value.trim(),
+        announcementText: document.getElementById('sAnnounceText').value.trim(),
+        announcementEnabled: document.getElementById('sAnnounceEnabled').checked,
         searchBarPlaceholder: document.getElementById('sSearchPlaceholder').value.trim(),
         searchBarEnabled: document.getElementById('sSearchEnabled').checked,
         logoUrl: document.getElementById('sLogoUrl').value.trim(),
