@@ -125,13 +125,13 @@
       border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer;
     }
 
-    /* Product List */
+    /* Product & Slide Lists */
     .product-item {
       display: flex; gap: 12px; align-items: center; background: var(--bg);
       border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
       flex-wrap: wrap;
     }
-    .product-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
+    .product-item img, .product-item video { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
     .product-info { flex: 1; min-width: 160px; }
     .product-info h3 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .product-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -214,7 +214,7 @@
 
       <!-- PRODUCTS TAB -->
       <section id="tab-products" class="tab-panel">
-        <!-- NEW: MEESHO SMART PASTE BOX -->
+        <!-- MEESHO SMART PASTE BOX -->
         <div class="card smart-card">
           <h2>⚡ Meesho Smart Paste Box</h2>
           <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">
@@ -326,10 +326,11 @@
         </div>
       </section>
 
-      <!-- HERO TAB -->
+      <!-- HERO MULTI-BANNER TAB -->
       <section id="tab-hero" class="tab-panel">
         <div class="card">
-          <h2>Hero Banner (Image or Video)</h2>
+          <h2 id="heroFormTitle">Add New Hero Banner (Image or Video)</h2>
+          <input type="hidden" id="editSlideIdx" value="-1" />
           <div class="grid-2">
             <div class="field">
               <label>Hero Media Type</label>
@@ -345,16 +346,16 @@
           </div>
           <div class="field">
             <label>Media URL (Auto-filled on upload)</label>
-            <input type="text" id="hMediaUrl" placeholder="/uploads/..." />
+            <input type="text" id="hMediaUrl" placeholder="https://res.cloudinary.com/..." />
             <div id="heroPreview"></div>
           </div>
           <div class="field">
             <label>Hero Title</label>
-            <input type="text" id="hTitle" />
+            <input type="text" id="hTitle" placeholder="Welcome to TriNexo" />
           </div>
           <div class="field">
             <label>Hero Subtitle</label>
-            <textarea id="hSubtitle" style="min-height:70px;"></textarea>
+            <textarea id="hSubtitle" style="min-height:70px;" placeholder="Curated essentials delivered to your door."></textarea>
           </div>
           <div class="grid-2">
             <div class="field">
@@ -366,7 +367,21 @@
               <input type="text" id="hCtaLink" placeholder="#products" />
             </div>
           </div>
-          <button class="btn" onclick="saveHero()">Save Hero Banner</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="heroAddBtn" onclick="addOrUpdateSlide()">Add Slide to List</button>
+            <button class="btn btn-secondary" onclick="resetHeroForm()">Clear Form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h2 style="margin:0; border:none; padding:0;">Hero Slider Banners (<span id="heroSlideCount">0</span>)</h2>
+            <button class="btn btn-success btn-sm" onclick="saveHero()">💾 Save All Hero Banners</button>
+          </div>
+          <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">
+            Jitne chahein utne image ya video banners add karein, upar-neeche order badlein, aur last mein <strong>Save All Hero Banners</strong> dabana na bhoolein.
+          </p>
+          <div id="heroSlidesList"></div>
         </div>
       </section>
 
@@ -516,6 +531,7 @@
     let adminPassword = sessionStorage.getItem('trinexo_admin_pw') || '';
     let storeData = null;
     let currentProductImages = [];
+    let heroSlides = [];
 
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
@@ -622,7 +638,7 @@
 
         box.innerHTML = list.map(o => {
           const items = Array.isArray(o.items) ? o.items : [];
-          const itemsHtml = items.map(i => `<div>• ${i.title || 'Item'} × ${i.qty || 1} — ${i.price ?? 0}</div>`).join('');
+          const itemsHtml = items.map(i => `<div>• ${i.title || 'Item'} × ${i.qty || 1} — ₹${i.price ?? 0}</div>`).join('');
           const cust = o.customer || {};
           const status = o.status || 'Pending';
           const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString() : '';
@@ -639,7 +655,7 @@
               <div class="order-meta">
                 <div><strong>Customer:</strong> ${cust.name || 'N/A'} | <strong>Phone:</strong> ${cust.phone || 'N/A'}</div>
                 <div><strong>Address:</strong> ${cust.address || 'N/A'}</div>
-                <div><strong>Payment:</strong> ${o.paymentMethod || 'COD'} | <strong>Total:</strong> ${o.total ?? 0}</div>
+                <div><strong>Payment:</strong> ${o.paymentMethod || 'COD'} | <strong>Total:</strong> ₹${o.total ?? 0}</div>
               </div>
               <div class="order-items">${itemsHtml || 'No items listed'}</div>
               <div class="order-actions">
@@ -656,7 +672,7 @@
           `;
         }).join('');
       } catch (err) {
-        box.innerHTML = `<p style="color:var(--muted); font-size:14px;">Orders route is not connected on the backend yet (${err.message}). Once added to server.js, orders will appear here automatically.</p>`;
+        box.innerHTML = `<p style="color:var(--muted); font-size:14px;">Orders route error: ${err.message}</p>`;
       }
     }
 
@@ -721,15 +737,34 @@
       renderPreview('waIconPreview', s.whatsappIconUrl);
       renderPreview('aiIconPreview', s.aiIconUrl);
 
-      // Hero
+      // Hero Multi-Banner Slides
       const h = storeData.hero || {};
-      document.getElementById('hType').value = h.mediaType || 'image';
-      document.getElementById('hMediaUrl').value = h.mediaUrl || '';
-      document.getElementById('hTitle').value = h.title || '';
-      document.getElementById('hSubtitle').value = h.subtitle || '';
-      document.getElementById('hCtaText').value = h.ctaText || '';
-      document.getElementById('hCtaLink').value = h.ctaLink || '';
-      renderPreview('heroPreview', h.mediaUrl, h.mediaType || 'image');
+      if (Array.isArray(h.slides) && h.slides.length) {
+        heroSlides = h.slides.map((sl, i) => ({
+          id: sl.id || `slide-${i}`,
+          mediaType: sl.mediaType || sl.type || 'image',
+          type: sl.mediaType || sl.type || 'image',
+          mediaUrl: sl.mediaUrl || '',
+          title: sl.title || '',
+          subtitle: sl.subtitle || '',
+          ctaText: sl.ctaText || '',
+          ctaLink: sl.ctaLink || '#products'
+        }));
+      } else if (h.mediaUrl || h.title) {
+        heroSlides = [{
+          id: 'slide-legacy',
+          mediaType: h.mediaType || h.type || 'image',
+          type: h.mediaType || h.type || 'image',
+          mediaUrl: h.mediaUrl || '',
+          title: h.title || '',
+          subtitle: h.subtitle || '',
+          ctaText: h.ctaText || '',
+          ctaLink: h.ctaLink || '#products'
+        }];
+      } else {
+        heroSlides = [];
+      }
+      renderHeroSlidesList();
 
       // Categories
       const cats = Array.isArray(storeData.categories) ? storeData.categories : [];
@@ -822,29 +857,147 @@
       input.value = '';
     }
 
-    // NEW: MEESHO SMART PASTE AUTO-FILL (Defaults to DRAFT)
+    // MULTI-BANNER HERO MANAGEMENT
+    function renderHeroSlidesList() {
+      document.getElementById('heroSlideCount').textContent = heroSlides.length;
+      const box = document.getElementById('heroSlidesList');
+      if (!heroSlides.length) {
+        box.innerHTML = '<p style="color:var(--muted); font-size:14px;">No hero banners added yet. Add one above!</p>';
+        return;
+      }
+      box.innerHTML = heroSlides.map((s, idx) => {
+        const full = mediaFullUrl(s.mediaUrl);
+        const isVideo = s.mediaType === 'video' || s.type === 'video';
+        const thumbHtml = full
+          ? (isVideo ? `<video src="${full}" muted></video>` : `<img src="${full}" alt="slide" />`)
+          : '<div style="width:64px;height:64px;background:var(--surface-2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);">No Media</div>';
+
+        return `
+          <div class="product-item">
+            ${thumbHtml}
+            <div class="product-info">
+              <h3>
+                #${idx + 1}: ${s.title || '(No Title)'}
+                <span class="status-badge status-active">${isVideo ? 'VIDEO' : 'IMAGE'}</span>
+              </h3>
+              <p>${s.subtitle || 'No subtitle'} ${s.ctaText ? `· Button: ${s.ctaText}` : ''}</p>
+            </div>
+            <div class="product-actions">
+              ${idx > 0 ? `<button class="btn btn-secondary btn-sm" onclick="moveSlide(${idx}, -1)" title="Move Up">↑</button>` : ''}
+              ${idx < heroSlides.length - 1 ? `<button class="btn btn-secondary btn-sm" onclick="moveSlide(${idx}, 1)" title="Move Down">↓</button>` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="editSlide(${idx})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSlide(${idx})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addOrUpdateSlide() {
+      const idx = Number(document.getElementById('editSlideIdx').value);
+      const slide = {
+        id: idx >= 0 && heroSlides[idx] ? heroSlides[idx].id : `slide-${Date.now()}`,
+        mediaType: document.getElementById('hType').value,
+        type: document.getElementById('hType').value,
+        mediaUrl: document.getElementById('hMediaUrl').value.trim(),
+        title: document.getElementById('hTitle').value.trim(),
+        subtitle: document.getElementById('hSubtitle').value.trim(),
+        ctaText: document.getElementById('hCtaText').value.trim(),
+        ctaLink: document.getElementById('hCtaLink').value.trim() || '#products'
+      };
+
+      if (!slide.mediaUrl && !slide.title) {
+        return showToast('Please upload media or enter a title', true);
+      }
+
+      if (idx >= 0 && idx < heroSlides.length) {
+        heroSlides[idx] = slide;
+        showToast('Slide updated! Now click "Save All Hero Banners".');
+      } else {
+        heroSlides.push(slide);
+        showToast('Slide added! Now click "Save All Hero Banners".');
+      }
+
+      resetHeroForm();
+      renderHeroSlidesList();
+    }
+
+    function editSlide(idx) {
+      const s = heroSlides[idx];
+      if (!s) return;
+      document.getElementById('editSlideIdx').value = String(idx);
+      document.getElementById('heroFormTitle').textContent = `Edit Hero Banner #${idx + 1}`;
+      document.getElementById('heroAddBtn').textContent = 'Update Slide';
+      document.getElementById('hType').value = s.mediaType || s.type || 'image';
+      document.getElementById('hMediaUrl').value = s.mediaUrl || '';
+      document.getElementById('hTitle').value = s.title || '';
+      document.getElementById('hSubtitle').value = s.subtitle || '';
+      document.getElementById('hCtaText').value = s.ctaText || '';
+      document.getElementById('hCtaLink').value = s.ctaLink || '#products';
+      renderPreview('heroPreview', s.mediaUrl, s.mediaType || s.type || 'image');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteSlide(idx) {
+      if (!confirm('Remove this banner slide? (Click Save All Hero Banners to apply)')) return;
+      heroSlides.splice(idx, 1);
+      renderHeroSlidesList();
+      showToast('Slide removed. Click "Save All Hero Banners" to apply.');
+    }
+
+    function moveSlide(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= heroSlides.length) return;
+      const temp = heroSlides[idx];
+      heroSlides[idx] = heroSlides[target];
+      heroSlides[target] = temp;
+      renderHeroSlidesList();
+    }
+
+    function resetHeroForm() {
+      document.getElementById('editSlideIdx').value = '-1';
+      document.getElementById('heroFormTitle').textContent = 'Add New Hero Banner (Image or Video)';
+      document.getElementById('heroAddBtn').textContent = 'Add Slide to List';
+      document.getElementById('hType').value = 'image';
+      document.getElementById('hMediaUrl').value = '';
+      document.getElementById('hTitle').value = '';
+      document.getElementById('hSubtitle').value = '';
+      document.getElementById('hCtaText').value = '';
+      document.getElementById('hCtaLink').value = '';
+      renderPreview('heroPreview', '');
+    }
+
+    async function saveHero() {
+      try {
+        await apiFetch('/api/admin/hero', {
+          method: 'PUT',
+          body: JSON.stringify({ slides: heroSlides })
+        });
+        showToast('All Hero Banners saved & live!');
+        await loadStore();
+      } catch (err) {
+        showToast('Save failed: ' + err.message, true);
+      }
+    }
+
+    // MEESHO SMART PASTE AUTO-FILL (Defaults to DRAFT)
     function autoFillFromSmartPaste() {
       const text = document.getElementById('smartPasteInput').value.trim();
       const margin = Number(document.getElementById('smartMargin').value || 0);
       if (!text) return showToast('Pehle Meesho ka share text paste karein!', true);
 
-      // Reset edit state for a fresh product
       document.getElementById('editProductId').value = '';
       document.getElementById('productFormTitle').textContent = 'Add New Product (From Smart Paste)';
 
-      // Extract Title
       const nameMatch = text.match(/Name\s*:\s*(.+)/i);
       const title = nameMatch ? nameMatch[1].trim() : text.split('\n')[0].trim();
 
-      // Extract Price
       const priceMatch = text.match(/Price\s*:\s*₹?\s*(\d+)/i) || text.match(/₹\s*(\d+)/);
       const basePrice = priceMatch ? Number(priceMatch[1]) : 0;
 
-      // Extract Sizes
       const sizeMatch = text.match(/Sizes?\s*:\s*(.+)/i);
       const sizes = sizeMatch ? sizeMatch[1].trim() : '';
 
-      // Clean Description (remove links and promo lines)
       const descLines = text
         .split('\n')
         .filter(line => !line.toLowerCase().includes('http') && !line.toLowerCase().includes('check out'))
@@ -856,7 +1009,7 @@
       document.getElementById('pComparePrice').value = basePrice > 0 ? basePrice + margin + 200 : '';
       document.getElementById('pSizes').value = sizes;
       document.getElementById('pDescription').value = descLines.join('\n');
-      document.getElementById('pActive').value = 'false'; // Always default to DRAFT!
+      document.getElementById('pActive').value = 'false';
 
       showToast('Auto-filled as DRAFT! Upload photo & Save.');
     }
@@ -883,7 +1036,7 @@
                   ${isActive ? 'LIVE' : 'DRAFT'}
                 </span>
               </h3>
-              <p>${p.category || ''} · Price: ${p.price ?? 0} · Stock: ${p.stock ?? 0}</p>
+              <p>${p.category || ''} · Price: ₹${p.price ?? 0} · Stock: ${p.stock ?? 0}</p>
             </div>
             <div class="product-actions">
               <button class="btn btn-sm ${isActive ? 'btn-warning' : 'btn-success'}" onclick="toggleProductStatus('${p.id}')">
@@ -897,15 +1050,11 @@
       }).join('');
     }
 
-    // NEW: ONE-TAP DRAFT / ACTIVE TOGGLE
     async function toggleProductStatus(id) {
       const p = (storeData.products || []).find(item => String(item.id) === String(id));
       if (!p) return;
       const newActive = p.active === false;
-      const payload = {
-        ...p,
-        active: newActive
-      };
+      const payload = { ...p, active: newActive };
       try {
         await apiFetch(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
         showToast(newActive ? 'Product is now LIVE!' : 'Product moved to DRAFT!');
@@ -988,25 +1137,6 @@
         await loadStore();
       } catch (err) {
         showToast('Delete failed: ' + err.message, true);
-      }
-    }
-
-    // HERO SAVE
-    async function saveHero() {
-      const payload = {
-        mediaType: document.getElementById('hType').value,
-        mediaUrl: document.getElementById('hMediaUrl').value.trim(),
-        title: document.getElementById('hTitle').value.trim(),
-        subtitle: document.getElementById('hSubtitle').value.trim(),
-        ctaText: document.getElementById('hCtaText').value.trim(),
-        ctaLink: document.getElementById('hCtaLink').value.trim()
-      };
-      try {
-        await apiFetch('/api/admin/hero', { method: 'PUT', body: JSON.stringify(payload) });
-        showToast('Hero banner saved!');
-        await loadStore();
-      } catch (err) {
-        showToast('Save failed: ' + err.message, true);
       }
     }
 
