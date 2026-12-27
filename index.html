@@ -513,7 +513,19 @@
             <option value="UPI">UPI / Online Payment</option>
           </select>
         </div>
-        <div id="upiInfoBox" style="display:none; font-size:13px; color:var(--muted); margin-bottom:10px;"></div>
+
+        <div id="upiInfoBox" style="display:none; background:#f3f4f6; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px; text-align:center;">
+          <p style="font-size:13px; font-weight:700; margin-bottom:8px;">Scan QR Code to Pay</p>
+          <img id="upiQrImg" src="" alt="UPI QR Code" style="width:180px; height:180px; margin:0 auto 10px; border-radius:8px; border:1px solid var(--border); background:#fff; padding:6px;" />
+          <p id="upiIdText" style="font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px;"></p>
+          <a id="upiPayLink" href="#" style="display:inline-block; font-size:12px; color:#2563eb; text-decoration:underline; margin-bottom:12px;">Ya mobile par UPI App se Pay karein</a>
+
+          <div class="field" style="text-align:left; margin-bottom:0;">
+            <label>UTR / Transaction ID (12 digits) *</label>
+            <input type="text" id="upiUtrInput" placeholder="Example: 412345678901" maxlength="20" />
+          </div>
+        </div>
+
         <div class="cart-total">
           <span>Order Total</span>
           <span id="checkoutTotalAmt">₹0.00</span>
@@ -709,13 +721,24 @@
 
     function updateUpiInfo() {
       const box = document.getElementById('upiInfoBox');
+      const utrInput = document.getElementById('upiUtrInput');
       const method = document.getElementById('payMethod').value;
       const upiId = storeData?.settings?.payments?.upiId || storeData?.settings?.upiId || 'drsyedshaquib-2@okicici';
+      const storeName = encodeURIComponent(storeData?.settings?.storeName || 'TriNexo');
+      const amount = getCartTotal().toFixed(2);
+
       if (method === 'UPI') {
         box.style.display = 'block';
-        box.textContent = `Pay to UPI ID: ${upiId}`;
+        utrInput.required = true;
+        document.getElementById('upiIdText').textContent = `UPI ID: ${upiId}`;
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${storeName}&am=${amount}&cu=INR`;
+        document.getElementById('upiPayLink').href = upiUrl;
+        document.getElementById('upiQrImg').src =
+          `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
       } else {
         box.style.display = 'none';
+        utrInput.required = false;
+        utrInput.value = '';
       }
     }
 
@@ -1070,6 +1093,9 @@
           address: document.getElementById('custAddress').value.trim()
         },
         paymentMethod: document.getElementById('payMethod').value,
+        utrNumber: document.getElementById('payMethod').value === 'UPI'
+          ? document.getElementById('upiUtrInput').value.trim()
+          : '',
         items: cart,
         total: getCartTotal(),
         createdAt: new Date().toISOString()
@@ -1088,7 +1114,8 @@
         showToast('Order placed successfully!');
       } catch (err) {
         const itemsText = payload.items.map(i => `- ${i.title} x${i.qty} (₹${i.price})`).join('\n');
-        const msg = `New Order (${payload.paymentMethod}):\nName: ${payload.customer.name}\nPhone: ${payload.customer.phone}\nAddress: ${payload.customer.address}\n\nItems:\n${itemsText}\n\nTotal: ₹${payload.total}`;
+        const utrInfo = payload.utrNumber ? `\nUTR: ${payload.utrNumber}` : '';
+        const msg = `New Order (${payload.paymentMethod}):${utrInfo}\nName: ${payload.customer.name}\nPhone: ${payload.customer.phone}\nAddress: ${payload.customer.address}\n\nItems:\n${itemsText}\n\nTotal: ₹${payload.total}`;
         openWhatsApp(msg);
         showToast('Order details sent via WhatsApp');
       } finally {
