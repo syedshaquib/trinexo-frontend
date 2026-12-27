@@ -531,6 +531,22 @@
       if (s.aiIconUrl) {
         document.getElementById('aiFab').innerHTML = `<img src="${mediaUrl(s.aiIconUrl)}" alt="AI" />`;
       }
+
+      const ab = document.querySelector('.announce-bar');
+      if (ab) {
+        if (s.announcementEnabled === false) {
+          ab.style.display = 'none';
+        } else {
+          ab.style.display = 'block';
+          if (s.announcementText) {
+            const parts = s.announcementText.split('|').map(t => t.trim()).filter(Boolean);
+            if (parts.length) {
+              ab.querySelector('.announce-track').innerHTML = parts.map(t => `<span>${t}</span>`).join('');
+            }
+          }
+        }
+      }
+
       updateUpiInfo();
     }
 
